@@ -99,11 +99,13 @@ class Paths:
     def search(self,k):
         self.seed()
         rng=random.Random(698+k)
-        for _ in range([0,4,12,20][k]):
-            costs=[max(.001,p+rng.uniform(-.2,.2)) for p in self.dual]
+        for _ in range([0,4,12,20,20,30,40,55][k]):
+            amplitude=[.2,.2,.2,.2,.8,1.7,2.8,4.][k]
+            costs=[max(.001,p+rng.uniform(-amplitude,amplitude)) for p in self.dual]
             for i,path,v in self.routes(costs):
-                if v<=self.price[i]+self.com[i]['demand']:
+                if v<=self.price[i]+self.com[i]['demand']*(1 if k<4 else 3):
                     self.pool[i,path]=1
+        self.j.record('paths',pool=[[i,list(p)] for i,p in self.pool],seed=698+k)
         costs,cols,rhs=self.matrix()
         keys=list(self.pool)
         def offer(indices):
@@ -127,11 +129,13 @@ def network(j,count):
     if not hasattr(model,'dual'):
         for path in sorted((j.root/'history').glob('*.json')):
             r=json.loads(path.read_bytes())
+            if r['kind']=='paths':
+                model.pool.update({(k,tuple(route)):1 for k,route in r['pool']})
             if r['kind']=='complete' and r['task']=='price-0':
                 stats=r['stats']
                 model.dual=[p/stats['scale'] for p in stats['dual']]
                 model.pool.update({(k,tuple(route)):1 for k,route in stats['pool']})
-    for k in range(min(4,count)):
+    for k in range(min(8,count)):
         if j.score<4951:
             break
         j.step(f'pool-{k}',lambda:model.search(k))
