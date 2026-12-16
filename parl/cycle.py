@@ -39,6 +39,23 @@ def version():
     )
 
 
+def experiment_id():
+    config = json.loads(Path("missions/checkpoint.json").read_bytes())
+    current = {f: ex.digest(Path(f)) for f in config["core"]}
+    return config["revision"] if current == config["core"] else sha(current)
+
+
+def import_history(root):
+    """Restore published data without trusting filenames or skipping validation."""
+    for source in Path("reports/2026-12-16/history").glob("*.json"):
+        dest = root / "history" / source.name
+        if not dest.exists():
+            r = json.loads(source.read_bytes())
+            if sha(r) != source.stem or r["status"] != "verified":
+                raise ValueError("invalid historical record")
+            write(dest, r)
+
+
 def plan():
     jobs = []
     for rel in json.loads(Path("missions/open.json").read_bytes())["files"]:
@@ -110,7 +127,7 @@ def recover(root, rev):
         if r["status"] != "verified":
             continue
         job = r["job"]
-        if r["revision"] == rev:
+        if r.get("protocol", r["revision"]) == rev:
             done.add(tuple(job))
         v = r["result"]
         if "candidate" not in v:
@@ -187,6 +204,9 @@ def cycle(root, data, limit, seconds, only=None):
     with (root / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         rev = version()
+        protocol = experiment_id()
+        if root == Path("runs"):
+            import_history(root)
         pending = root / "active.json"
         if pending.exists():
             old = json.loads(pending.read_bytes())
@@ -197,7 +217,7 @@ def cycle(root, data, limit, seconds, only=None):
             ):
                 append(root, dict(**old, status="interrupted"))
             pending.unlink()
-        done = recover(root, rev)
+        done = recover(root, protocol)
         jobs = [
             j for j in plan() if tuple(j) not in done and (not only or only == j[0])
         ]
@@ -211,6 +231,7 @@ def cycle(root, data, limit, seconds, only=None):
             record = dict(
                 job=job,
                 revision=rev,
+                protocol=protocol,
                 attempt=uuid.uuid4().hex,
                 created_utc=datetime.now(timezone.utc).isoformat(),
                 python=platform.python_version(),
@@ -223,6 +244,7 @@ def cycle(root, data, limit, seconds, only=None):
             if version() != rev:
                 record["status"] = "source_changed"
             append(root, record)
+            recover(root, protocol)
             pending.unlink()
             if record["status"] != "verified":
                 failures += 1
@@ -238,8 +260,8 @@ def cycle(root, data, limit, seconds, only=None):
             )
             if failures >= 2:
                 break
-        done = recover(root, rev)
-        print(len(done), "of", len(plan()), "verified for", rev[:12])
+        done = recover(root, protocol)
+        print(len(done), "of", len(plan()), "verified for", protocol[:12])
         return failures
 
 

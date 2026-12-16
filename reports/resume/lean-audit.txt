@@ -1,0 +1,22 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'PARL.quarterScore' does not depend on any axioms
+'PARL.publishedScore' does not depend on any axioms
+'PARL.noTwo' depends on axioms: [propext, Quot.sound]
+'PARL.reduction' does not depend on any axioms
+'PARL.tripleBound' depends on axioms: [propext, Quot.sound]
+'PARL.wei1Residual' depends on axioms: [propext, Quot.sound]
+'PARL.wei2' depends on axioms: [propext, Quot.sound]
+'PARL.elfCount' does not depend on any axioms
+'PARL.rootBounds' does not depend on any axioms
+'PARL.coefficient' does not depend on any axioms
+'PARL.listBound' depends on axioms: [propext, Quot.sound]
+'PARL.johnsonBudget' does not depend on any axioms
+'PARL.adjacentBudget' does not depend on any axioms
+'PARL.johnsonScore' does not depend on any axioms
+'PARL.Finite.parameters' does not depend on any axioms
+'PARL.Finite.exceptions' does not depend on any axioms
+'PARL.Finite.listCap' depends on axioms: [propext, Quot.sound]
+'PARL.Finite.budget' does not depend on any axioms
+'PARL.Finite.score' does not depend on any axioms
+'PARL.Finite.reduction' depends on axioms: [propext, Quot.sound]
+'PARL.Finite.adjacent' does not depend on any axioms

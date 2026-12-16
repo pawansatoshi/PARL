@@ -1,0 +1,4 @@
+barnhart2000 best 4951 lower 4891
+hoffman1993 best 1313 lower None
+large synthetic 16236 14088
+{'checkpoint': 48, 'improvement': 9, 'complete': 43, 'integer_dual': 7, 'paths': 4, 'dual': 1, 'large_programs': 30}

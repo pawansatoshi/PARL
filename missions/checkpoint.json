@@ -1,0 +1,15 @@
+{
+  "core": {
+    "parl/elf.py": "1edef7527c246a132270ac54f3c753a4d3e2815fa311ad990349ee77f37dd7af",
+    "parl/experiments.py": "f829462f441d2cd173a5c3baeaccf1c46d91157acb9d1fac1f94cd43e672b203",
+    "parl/frontier.py": "1ff189832f45af085eae6daf1f4f0b08f2b474b6165ce4fce0a7b752470a0dac",
+    "parl/lab.py": "0da808f36575b610262e1951a37d346a94dc08e4b2fedc0a8a9a30b4e44682e7",
+    "parl/packing.py": "ca8e9e02692e5f48f9342b0ae9cb1ac33d6b856ce651f2fb4412e9085263e1ee",
+    "parl/proximity.py": "9f689169ff61756022a3db9e69072a353102224b204080ee5ecc0c7d9f49df97",
+    "parl/verify.py": "ffec377d7f791b0480875905928b36f2daf99c494a5ea49565bfafa41733e29f",
+    "missions/open.json": "224b8c6843f6f452661b0d497814dc761eb320256a4eee8e1104d620839be788",
+    "proof/Bounds.lean": "72dc87b08f4d4c1bb6c57f90652ba2e899eb2b3a39093f02e7d444448ae1393b"
+  },
+  "revision": "b3f488bc88b1f3cbe98eebda36caaab2e1747f33531a6177bf7afc0fdead8e17",
+  "source": "5ab92837dcb13acc41420f7a25348a6ae52782e5"
+}

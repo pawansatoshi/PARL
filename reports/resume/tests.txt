@@ -1,0 +1,35 @@
+test_bench (test_lab.Tests.test_bench) ... ok
+test_chain (test_lab.Tests.test_chain) ... ok
+test_exact_against_bruteforce (test_lab.Tests.test_exact_against_bruteforce) ... ok
+test_known_chain (test_lab.Tests.test_known_chain) ... ok
+test_schedule_invalid (test_lab.Tests.test_schedule_invalid) ... ok
+test_common_factor (test_research.Calculator.test_common_factor) ... ok
+test_negative (test_research.Calculator.test_negative) ... ok
+test_overwrite (test_research.Calculator.test_overwrite) ... ok
+test_small_exact (test_research.Calculator.test_small_exact) ... ok
+test_worked_example (test_research.Calculator.test_worked_example) ... ok
+test_bounds (test_research.Engine.test_bounds) ... ok
+test_failed_and_timeout (test_research.Engine.test_failed_and_timeout) ... ok
+test_history (test_research.Engine.test_history) ... ['proximity'] verified None None  0.039979
+ok
+test_preserve_best (test_research.Engine.test_preserve_best) ... ok
+test_bounds_exhaustive (test_research.Frontier.test_bounds_exhaustive) ... ok
+test_crew (test_research.Frontier.test_crew) ... ok
+test_flow (test_research.Frontier.test_flow) ... ok
+test_nonmetric_tour (test_research.Frontier.test_nonmetric_tour) ... ok
+test_oracles (test_research.Frontier.test_oracles) ... ok
+test_packing_controls (test_research.Frontier.test_packing_controls) ... ok
+test_cold_archive (test_resume.Resume.test_cold_archive) ... ok
+test_cold_refinement (test_resume.Resume.test_cold_refinement) ... 1 of 26 verified for b3f488bc88b1
+1 of 26 verified for b3f488bc88b1
+restored barnhart2000 4951
+restored hoffman1993 1313
+ok
+test_finite (test_resume.Resume.test_finite) ... ok
+test_private_resume (test_resume.Resume.test_private_resume) ... ok
+test_signed (test_resume.Resume.test_signed) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.710s
+
+OK

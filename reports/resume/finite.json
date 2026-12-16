@@ -1,0 +1,24 @@
+{
+  "first": {
+    "agreement": 185379,
+    "m": 5827,
+    "mu": 8241,
+    "height": 22640010,
+    "exception_num": 12821447572170566217339,
+    "denom": 54308,
+    "list_max": 2414,
+    "sufficient": true
+  },
+  "previous": {
+    "agreement": 185378,
+    "m": 6218,
+    "mu": 8794,
+    "height": 25780024,
+    "exception_num": 15579385032731421236298,
+    "denom": 54307,
+    "list_max": 2575,
+    "sufficient": false
+  },
+  "points": 16,
+  "score_centibits": 6398
+}

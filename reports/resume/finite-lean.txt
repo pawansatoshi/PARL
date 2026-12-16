@@ -1,0 +1,7 @@
+'PARL.Finite.parameters' does not depend on any axioms
+'PARL.Finite.exceptions' does not depend on any axioms
+'PARL.Finite.listCap' depends on axioms: [propext, Quot.sound]
+'PARL.Finite.budget' does not depend on any axioms
+'PARL.Finite.score' does not depend on any axioms
+'PARL.Finite.reduction' depends on axioms: [propext, Quot.sound]
+'PARL.Finite.adjacent' does not depend on any axioms
