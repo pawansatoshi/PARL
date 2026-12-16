@@ -12,3 +12,8 @@ results/*.tmp
 *.olean
 *.ilean
 .lake/
+# Keep competition files private even if misplaced
+puzzles.csv
+practice_puzzles.csv
+sample_submission.csv
+submission.csv
