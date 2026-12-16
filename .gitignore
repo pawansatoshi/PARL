@@ -4,3 +4,11 @@ __pycache__/
 .env
 .env.*
 results/*.tmp
+
+# Private inputs, local ledgers, solver scratch and proof builds
+/data/
+/runs/
+/private/
+*.olean
+*.ilean
+.lake/
