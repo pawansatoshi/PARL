@@ -53,4 +53,48 @@ theorem elfCount (covered : Nat → Nat) (start : covered 0 = 0)
 #print axioms wei1Residual
 #print axioms wei2
 #print axioms elfCount
+-- Conditional numerical audit of the ArkLib Johnson-range estimate.
+-- The input assumptions (MCA and combinatorial counting) are documented separately.
+theorem rootBounds :
+    7071^2 * 262144 ≤ 131071 * 10000^2 ∧
+    131071 * 10000^2 ≤ 7072^2 * 262144 := by decide +kernel
+
+theorem coefficient :
+    (221*186199)^2 < 222^2*262144*131071 ∧
+    223^2*262144*131071 ≤ (222*186199)^2 ∧
+    (222*186198)^2 < 223^2*262144*131071 ∧
+    224^2*262144*131071 ≤ (223*186198)^2 := by decide +kernel
+
+theorem listBound (L : Nat)
+    (count : L * (186199^2 - 262144*131071) ≤ 262144*(186199-131071)) :
+    L ≤ 46 := by
+  change L * 310591377 ≤ 14451474432 at count
+  omega
+
+def costNum (j a : Nat) := 10000 * (262144^2 * j^5 + 24*j*(262144-a+1)*131071)
+
+theorem johnsonBudget :
+    (costNum 445 186199 + 46*48*131071*7071) * 2^128 ≤
+      48*131071*7071*2130706433^6 := by
+  unfold costNum
+  decide +kernel
+
+-- Even a lower bound on this particular sufficient expression is too large
+-- one grid point away. This does not imply actual unsoundness.
+theorem adjacentBudget :
+    48*131071*7072*2130706433^6 < costNum 447 186198 * 2^128 := by
+  unfold costNum
+  decide +kernel
+
+theorem johnsonScore :
+    scoreAtLeast 75945 262144 6316 ∧ ¬scoreAtLeast 75945 262144 6317 := by
+  unfold scoreAtLeast
+  decide +kernel
+
+#print axioms rootBounds
+#print axioms coefficient
+#print axioms listBound
+#print axioms johnsonBudget
+#print axioms adjacentBudget
+#print axioms johnsonScore
 end PARL

@@ -21,6 +21,12 @@
     "tasks/wei2020/instance/large_instance_3.json": "8a8cdd961d8ee04c336f347f7235a49e0c7bc385fdb32698dcb1a1b14fa3ec57",
     "tasks/wei2020/instance/large_instance_4.json": "6fa0d3b92eb73c7a53450c1cab985500df82c70cc07ebc667e60f99d138a3867",
     "tasks/wei2020/instance/large_instance_5.json": "37e888e6bbc01496fc80e887ead078326c575b3dc6b36b1ed4559c98e6ead56a",
-    "tasks/wei2020/instance/tiny_instance.json": "719d7f41938e2d8d1ae9fbd93d203f375963865ab990481f6c632ff0d8da0c6f"
+    "tasks/wei2020/instance/tiny_instance.json": "719d7f41938e2d8d1ae9fbd93d203f375963865ab990481f6c632ff0d8da0c6f",
+    "tasks/wei2020/gurobi_solution/large_solution_1.json": "6a54e3dce1a4a2fa11faf79cd4729fed3995bfb16999cb03335c42d610353110",
+    "tasks/wei2020/gurobi_solution/large_solution_2.json": "4725676453edf59057bc9820bd8422cf4798424c49b73a6f9f684e8db2c94d16",
+    "tasks/wei2020/gurobi_solution/large_solution_3.json": "eadfbdc7cff5358abaa4f1916605a1167da6115d78a218510cee5dda70557e41",
+    "tasks/wei2020/gurobi_solution/large_solution_4.json": "c35c235eff33b13d75f70f8e0484250bc12af4af03ed5635b3e02122f01fe194",
+    "tasks/wei2020/gurobi_solution/large_solution_5.json": "cd89f19860babd73c0ab798f1d60d0cee3f4ff6bc8f0f83ad69e85605bd7016e",
+    "tasks/wei2020/gurobi_solution/tiny_solution.json": "e8f6187b84260b146ac4fdcd6a2afa89c35016ca51d24bc69ab398f18180d51f"
   }
 }
