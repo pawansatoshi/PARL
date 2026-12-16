@@ -170,6 +170,7 @@ def main():
         for k in range(a.count):
             j.step(f'cover-{k}',lambda:crew(j,k))
     else:
+        from .paths import network
         network(j,a.count)
 
 
