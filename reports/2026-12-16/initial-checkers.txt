@@ -1,0 +1,156 @@
+barnhart2000 large_instance_1 False 6867 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+barnhart2000 large_instance_1 True 5390 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+barnhart2000 tiny_instance False 111 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+barnhart2000 tiny_instance True 64 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+fischetti1998 large_instance_1 False 13477 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+fischetti1998 large_instance_1 True 14438 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+fischetti1998 tiny_instance False 287 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+fischetti1998 tiny_instance True 287 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 large_instance_1 False 1334 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 large_instance_1 True 1334 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 large_instance_2 False 830 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 large_instance_2 True 447 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 tiny_instance False 16 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+hoffman1993 tiny_instance True 16 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_1 False 668 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_1 True 668 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_2 False 421 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_2 True 397 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_3 False 246 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_3 True 246 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_4 False 375 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_4 True 335 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_5 False 502 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 large_instance_5 True 502 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 tiny_instance False 29 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}
+wei2020 tiny_instance True 29 0 b'' {
+  "feasible": true,
+  "violated_constraints": [],
+  "violations": [],
+  "violation_magnitudes": []
+}

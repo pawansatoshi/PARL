@@ -1,0 +1,10 @@
+test_bench (test_lab.Tests.test_bench) ... ok
+test_chain (test_lab.Tests.test_chain) ... ok
+test_exact_against_bruteforce (test_lab.Tests.test_exact_against_bruteforce) ... ok
+test_known_chain (test_lab.Tests.test_known_chain) ... ok
+test_schedule_invalid (test_lab.Tests.test_schedule_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.018s
+
+OK

@@ -1,0 +1,5 @@
+# PARL checkpoint of 16 December 2026 UTC
+
+Recovered all 48 completed local records with matching SHA-256 digests. The first 22 are from ae87c1f (source digest 1b13c0f06805). The following 26 are from 5ab9283 (b3f488bc88b1). Each JSON record in history contains the job, metrics, source digest, witnesses or arithmetic and resource use. best.json maps each job and input digest to the best record. Baselines reproduce 371247b. All Elf programs here are synthetic. No competition data, hidden instances or submissions.
+
+The open experiments use the [FrontierOR benchmark by Minwei Kong et al.](https://huggingface.co/datasets/SmartOR/FrontierOR), [audited derivative](https://huggingface.co/datasets/frontieror/FrontierOR/tree/ef42a2eac13595453f986d9df0b62e86e75ab596) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our generated solutions and measurements are local research. We left upstream inputs and checkers unchanged. The public benchmark is separate from the competition. The proof log covers standalone arithmetic and counting lemmas only. No human review, official score or full protocol certificate is claimed.
