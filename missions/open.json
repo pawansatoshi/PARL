@@ -1,0 +1,26 @@
+{
+  "source": "https://huggingface.co/datasets/frontieror/FrontierOR",
+  "revision": "ef42a2eac13595453f986d9df0b62e86e75ab596",
+  "license": "CC BY 4.0",
+  "files": {
+    "LICENSE.md": "201897fafb38061ac07a207c34b6a146685f78261a9aab3c7e651e1510f7edf8",
+    "metadata/gurobi_references.csv.gz": "b567c3977fd58274e0cd86c3f2bd77857e1f6b30d6887d621ed55ecec32d596a",
+    "tasks/barnhart2000/feasibility_check.py": "43de7c6d2520e9dd1257b7b1b79e4bf47dfee6a1fae22546adfbd933b113b1a7",
+    "tasks/barnhart2000/instance/large_instance_1.json": "c8956f449a47a159bed55b94635f62c734b9c2be0496d7455a68a23e68fc1c52",
+    "tasks/barnhart2000/instance/tiny_instance.json": "483f7ac69127be4feb8faad5ffa5f63d3687d3480c392a33f36b6f11e0600835",
+    "tasks/fischetti1998/feasibility_check.py": "9a90c7c4f20adc78a9dc62acfaabac6760527928f6e846aac6d6bd1b6bdb3318",
+    "tasks/fischetti1998/instance/large_instance_1.json": "f0dd551a424b06fd38238088bb426b766a9b430e014ac247461522cc67347047",
+    "tasks/fischetti1998/instance/tiny_instance.json": "36980652d6ed548c09b10ebbb75211735dcff13a2d1cd3ccc9253b8320b64e5d",
+    "tasks/hoffman1993/feasibility_check.py": "321bff76bf51fcf30ff66d2847ac376a568dda5861d2a8a4e63605c6063039dd",
+    "tasks/hoffman1993/instance/large_instance_1.json": "75d8c9bb2eee959abf1cf0d6c4eb993346916d4f3b0fa1b8c85b747d35852ceb",
+    "tasks/hoffman1993/instance/large_instance_2.json": "32cd2a199670ca0bf38c540f0f6b9d0453b942147e7edda2dcb58fb06aa6b0ab",
+    "tasks/hoffman1993/instance/tiny_instance.json": "5bf883165945600510cba1b218ba49b3ffe2e7bd432cf9706cd4940e73b01c35",
+    "tasks/wei2020/feasibility_check.py": "af5f90d6eba4e2572f4190c7fb5d6957812889294c571de78b2fb19d7e5fd6d8",
+    "tasks/wei2020/instance/large_instance_1.json": "6fc03f8494e21b50d4118cf6a6fc1718ae02566d582923648cedea57e8e70910",
+    "tasks/wei2020/instance/large_instance_2.json": "c3557b4f74e49e00a4e1bc58106241eec7a734ae54829beb0fe80a7e2b4ea73e",
+    "tasks/wei2020/instance/large_instance_3.json": "8a8cdd961d8ee04c336f347f7235a49e0c7bc385fdb32698dcb1a1b14fa3ec57",
+    "tasks/wei2020/instance/large_instance_4.json": "6fa0d3b92eb73c7a53450c1cab985500df82c70cc07ebc667e60f99d138a3867",
+    "tasks/wei2020/instance/large_instance_5.json": "37e888e6bbc01496fc80e887ead078326c575b3dc6b36b1ed4559c98e6ead56a",
+    "tasks/wei2020/instance/tiny_instance.json": "719d7f41938e2d8d1ae9fbd93d203f375963865ab990481f6c632ff0d8da0c6f"
+  }
+}

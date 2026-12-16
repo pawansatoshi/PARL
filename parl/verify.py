@@ -129,3 +129,22 @@ def chain_oracle(n):
                     return True
         return False
     return next(k for k in range(n) if feasible([1],k))
+
+
+def replay_fraction(start,targets,limit,program):
+    """Second interpreter. Undefined registers are absent. Exact division via fractions."""
+    import operator
+    import json
+    ops = {'+':operator.add,'-':operator.sub,'*':operator.mul,'/':operator.truediv}
+    state = dict(enumerate(map(Fraction,start)))
+    values = set(state.values())
+    require(len(program)<=4096 and len(json.dumps(program,separators=(',',':')).encode())<=131072)
+    for op,i,j,k in program:
+        require(all(type(x) is int and 0<=x<48 for x in [i,j,k]))
+        require(op in ops and i in state and j in state)
+        z = ops[op](state[i],state[j])
+        require(z.denominator==1 and 1<=z<=limit)
+        state[k] = z
+        values.add(z)
+    require(set(targets)<=values)
+    return len(program)
