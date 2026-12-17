@@ -77,6 +77,14 @@ class SantaTests(unittest.TestCase):
             self.responses["leaderboard", "PRIVATE=="] = row
             self.run_report(1)
 
+    def test_partial_board_cannot_imply_missing_rank(self):
+        self.responses["leaderboard", None] = "Next Page Token = PRIVATE==\n" + json.dumps(
+            [dict(teamId=j, score=str(90+j)) for j in range(1, 5)])
+        self.responses["leaderboard", "PRIVATE=="] = "PRIVATE"
+        out = self.run_report()
+        self.assertIn("last page reached 0", out)
+        self.assertIn("Rank unconfirmed", out)
+
     def test_no_credential_no_requests(self):
         with patch.dict(os.environ, {}, clear=True), patch("subprocess.run") as run:
             with redirect_stdout(StringIO()):
@@ -104,12 +112,15 @@ class SantaTests(unittest.TestCase):
                 arc.writestr("../board.csv", "\ufeffRank,TeamId,TeamName,Score\n"
                              "2,12,PRIVATE,202\n1,10,PRIVATE,101\n")
             board = s.read_archive(z)
-            self.assertEqual(board, [(10, 101), (12, 202)])
+            self.assertEqual(board, [(1, 10, 101), (2, 12, 202)])
             self.responses["ranked-csv", None] = board
             self.assertIn("position 2", self.run_report())
             with zipfile.ZipFile(z, "w") as arc:
+                arc.writestr("ties.csv", "Rank,TeamId,Score\n1,10,101\n1,11,101\n3,12,202")
+            self.assertEqual(s.read_archive(z)[1], (1, 11, 101))
+            with zipfile.ZipFile(z, "w") as arc:
                 arc.writestr("bad.csv", "Rank,TeamId,Score\n1,10,101\n3,11,202")
-            with self.assertRaises(KeyError):
+            with self.assertRaises(ValueError):
                 s.read_archive(z)
 
     def test_deny_arbitrary_cli_operations(self):

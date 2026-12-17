@@ -41,10 +41,9 @@ team enrollment. These numbers alone do not establish eligibility.
 A public position uses the rank in Kaggle’s public leaderboard CSV.
 The code reads the CSV in a temporary directory and discards it. If the
 export is unavailable, it uses the one-based order of the live API view. The checker matches a public submission ID against the authenticated
-account. The fallback scans at most 40 pages for rank, or just the top page
-if there is no completed submission. ID checks cover at most eight teams
+account. The fallback scans at most 40 pages and flags partial results. ID checks cover at most eight teams
 tied at the best recent public score. An unconfirmed match leaves rank unknown.
-If a check fails, only the stage is reported. Check the secret, competition
+Failures print fixed diagnostic categories. Check the secret, competition
 enrollment, API availability and CLI format privately.
 
 The token is available only to the final step, after Git checkout and a

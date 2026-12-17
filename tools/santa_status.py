@@ -119,50 +119,77 @@ def read_archive(path):
         src = io.StringIO(z.read(candidates[0]).decode("utf-8-sig"), newline="")
     data = csv.DictReader(src)
     fields = {f.replace(" ", "").lower(): f for f in data.fieldnames}
-    require({"rank", "teamid", "score"} <= fields.keys())
-    ranked = {}
+    if not {"rank", "teamid", "score"} <= fields.keys():
+        print("Export has no ranked schema")
+        raise ValueError()
+    ranked = []
     seen = set()
     for row in data:
         rank = natural(int(row[fields["rank"]]))
         team = natural(int(row[fields["teamid"]]))
-        require(rank > 0 and rank not in ranked and team > 0 and team not in seen)
-        ranked[rank] = (team, score(row[fields["score"]]))
+        require(rank and team and team not in seen)
+        ranked.append((rank, team, score(row[fields["score"]])))
         seen.add(team)
+    ranked.sort(key=lambda r: r[0])
     require(ranked)
-    board = [ranked[i] for i in range(1, len(ranked) + 1)]
-    require(all(a[1] <= b[1] for a, b in zip(board, board[1:])))
-    return board
+    # Kaggle may give equal rank to teams that tied. Preserve the rank field.
+    for i, (rank, _, points) in enumerate(ranked):
+        tied = i and ranked[i-1][2] == points and ranked[i-1][0] == rank
+        require((rank == i+1 or tied) and (i == 0 or points >= ranked[i-1][2]))
+    return ranked
 
 
-def leaderboard(get, need_rank=True):
+def leaderboard(get):
     try:
         return get("ranked-csv"), True
+    except subprocess.SubprocessError:
+        print("Rank export unavailable")
+    except (FileNotFoundError, zipfile.BadZipFile):
+        print("Rank archive unavailable")
     except Exception:
-        print("Using leaderboard view")
-    # Never silently renumber teams after a gap or repeated page.
+        print("Rank export validation failed")
+    print("Using leaderboard view")
     token = None
     seen = set()
     teams = set()
     board = []
     for _ in range(MAX_PAGES):
-        raw = get("leaderboard", token)
-        match = re.match(r"Next Page Token = ([^\r\n]+)\r?\n", raw)
-        token = match[1] if match else None
-        if match:
-            raw = raw[match.end():]
-        page = rows(raw)
-        require(page)
+        try:
+            raw = get("leaderboard", token)
+            match = re.match(r"Next Page Token = ([^\r\n]+)\r?\n", raw)
+            token = match[1] if match else None
+            if match:
+                raw = raw[match.end():]
+            if raw == "No results found" and board:
+                return board, True
+            page = rows(raw)
+            require(page)
+        except Exception:
+            if len(board) < 4:
+                raise
+            print("Later leaderboard page unavailable")
+            return board, False
         for entry in page:
-            team = natural(entry["teamId"])
-            points = score(entry["score"])
-            require(team and team not in teams and (not board or board[-1][1] <= points))
+            try:
+                team = natural(entry["teamId"])
+                points = score(entry["score"])
+            except Exception:
+                if len(board) < 4:
+                    raise
+                print("Unscored or malformed row")
+                return board, False
+            if not team or team in teams or (board and board[-1][2] > points):
+                if len(board) < 4:
+                    raise ValueError()
+                print("Repeated team or unstable ordering")
+                return board, False
             teams.add(team)
-            board.append((team, points))
+            board.append((len(board)+1, team, points))
         if not token:
             return board, True
-        if not need_rank:
-            return board, False
-        require(token not in seen)
+        if token in seen:
+            print("Pagination stopped repeating cursor")
+            break
         seen.add(token)
     return board, False
 
@@ -173,7 +200,7 @@ def find_position(get, board, completed):
     if not completed:
         return None
     best = min(completed.values())
-    candidates = [(i, team) for i, (team, s) in enumerate(board, 1) if s == best]
+    candidates = [(i, team) for i, team, s in board if s == best]
     for rank, team in candidates[:MAX_MATCHES]:
         for row in rows(get("team-submissions", team)):
             if completed.get(natural(row["id"])) == best:
@@ -193,15 +220,15 @@ def report(get):
         print(f"Recent {len(states)} | latest {latest} | complete {states.count('COMPLETE')} "
               f"| pending {states.count('PENDING')} | errors {states.count('ERROR')}")
         stage = "public leaderboard"
-        board, complete = leaderboard(get, bool(completed))
+        board, complete = leaderboard(get)
         print(f"Public teams read {len(board)} | last page reached {int(complete)}")
-        print("Leading scores " + " ".join(str(n) for _, n in board[:4]))
+        print("Leading scores " + " ".join(str(n) for _, _, n in board[:4]))
         stage = "rank cross-check"
         position = find_position(get, board, completed)
         if position:
             rank, points = position
             print(f"Verified team position {rank} | public score {points} "
-                  f"| gap to leader {points - board[0][1]}")
+                  f"| gap to leader {points - board[0][2]}")
         elif not total and not states:
             print("No submission history | no verified rank")
         else:
