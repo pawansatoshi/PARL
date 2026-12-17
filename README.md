@@ -38,10 +38,12 @@ the team's UTC daily allowance and valid total, leading scores, and a confirmed
 public team position when available. The allowance comes directly from
 Kaggle's submission-limits endpoint. The API can return all zeros before
 team enrollment. These numbers alone do not establish eligibility.
-A public position is the one-based order returned by Kaggle, including tie
-order. The checker matches a public submission ID against the authenticated
-account, scanning up to 40 leaderboard pages and eight teams tied at the
-best recent public score. An unconfirmed match leaves rank unknown.
+A public position uses the rank in Kaggle’s public leaderboard CSV.
+The code reads the CSV in a temporary directory and discards it. If the
+export is unavailable, it uses the one-based order of the live API view. The checker matches a public submission ID against the authenticated
+account. The fallback scans at most 40 pages for rank, or just the top page
+if there is no completed submission. ID checks cover at most eight teams
+tied at the best recent public score. An unconfirmed match leaves rank unknown.
 If a check fails, only the stage is reported. Check the secret, competition
 enrollment, API availability and CLI format privately.
 

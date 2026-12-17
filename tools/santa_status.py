@@ -1,4 +1,6 @@
 """Read only Santa 2026 metadata. Caller must treat all CLI output as private."""
+import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -6,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 SLUG = "santa-2026"
 PAGE_SIZE = 200
@@ -42,6 +45,9 @@ def score(value):
 
 
 def command(kind, arg=None):
+    if kind == "ranked-csv":
+        require(arg is None)
+        return ["-W", "competitions", "leaderboard", SLUG, "--download", "--quiet", "--path", "."]
     args = ["-W", "competitions", kind, *COMMANDS[kind]]
     if kind == "team-submissions":
         require(natural(arg) > 0)
@@ -64,6 +70,10 @@ def query(home, token, kind, arg=None):
              "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
+    if kind == "ranked-csv":
+        # This is the public competition leaderboard only. Read it in memory
+        # without extracting any paths or returning user-controlled strings.
+        return read_archive(Path(home) / (SLUG + ".zip"))
     return result.stdout.decode("utf-8").strip()
 
 
@@ -102,7 +112,34 @@ def history(raw):
     return statuses, completed
 
 
-def leaderboard(get):
+def read_archive(path):
+    with zipfile.ZipFile(path) as z:
+        candidates = [x for x in z.infolist() if x.filename.lower().endswith(".csv")]
+        require(len(candidates) == 1 and candidates[0].file_size <= 32 * 1024**2)
+        src = io.StringIO(z.read(candidates[0]).decode("utf-8-sig"), newline="")
+    data = csv.DictReader(src)
+    fields = {f.replace(" ", "").lower(): f for f in data.fieldnames}
+    require({"rank", "teamid", "score"} <= fields.keys())
+    ranked = {}
+    seen = set()
+    for row in data:
+        rank = natural(int(row[fields["rank"]]))
+        team = natural(int(row[fields["teamid"]]))
+        require(rank > 0 and rank not in ranked and team > 0 and team not in seen)
+        ranked[rank] = (team, score(row[fields["score"]]))
+        seen.add(team)
+    require(ranked)
+    board = [ranked[i] for i in range(1, len(ranked) + 1)]
+    require(all(a[1] <= b[1] for a, b in zip(board, board[1:])))
+    return board
+
+
+def leaderboard(get, need_rank=True):
+    try:
+        return get("ranked-csv"), True
+    except Exception:
+        print("Using leaderboard view")
+    # Never silently renumber teams after a gap or repeated page.
     token = None
     seen = set()
     teams = set()
@@ -123,6 +160,8 @@ def leaderboard(get):
             board.append((team, points))
         if not token:
             return board, True
+        if not need_rank:
+            return board, False
         require(token not in seen)
         seen.add(token)
     return board, False
@@ -154,7 +193,7 @@ def report(get):
         print(f"Recent {len(states)} | latest {latest} | complete {states.count('COMPLETE')} "
               f"| pending {states.count('PENDING')} | errors {states.count('ERROR')}")
         stage = "public leaderboard"
-        board, complete = leaderboard(get)
+        board, complete = leaderboard(get, bool(completed))
         print(f"Public teams read {len(board)} | last page reached {int(complete)}")
         print("Leading scores " + " ".join(str(n) for _, n in board[:4]))
         stage = "rank cross-check"
@@ -168,7 +207,15 @@ def report(get):
         else:
             print("Rank unconfirmed | no matching public submission ID in checked window")
         return 0
-    except Exception:
+    except Exception as err:
+        if isinstance(err, subprocess.CalledProcessError):
+            print("CLI request failed")
+        elif isinstance(err, subprocess.TimeoutExpired):
+            print("CLI timed out")
+        elif isinstance(err, json.JSONDecodeError):
+            print("Unexpected response encoding")
+        else:
+            print("Metadata validation failed")
         # Never propagate CLI errors, HTTP bodies, pagination tokens, file
         # names, descriptions, submitted IDs, or exception representations.
         print("Check failed during " + stage)

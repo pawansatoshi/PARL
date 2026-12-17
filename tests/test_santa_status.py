@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import subprocess
 import unittest
+import tempfile
+import zipfile
 from unittest.mock import patch
 
 from tools import santa_status as s
@@ -95,7 +97,24 @@ class SantaTests(unittest.TestCase):
                 self.assertEqual(kw["stderr"], subprocess.DEVNULL)
                 self.assertNotIn("PRIVATE", out.getvalue())
 
+    def test_public_ranked_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            z = Path(tmp) / "board.zip"
+            with zipfile.ZipFile(z, "w") as arc:
+                arc.writestr("../board.csv", "\ufeffRank,TeamId,TeamName,Score\n"
+                             "2,12,PRIVATE,202\n1,10,PRIVATE,101\n")
+            board = s.read_archive(z)
+            self.assertEqual(board, [(10, 101), (12, 202)])
+            self.responses["ranked-csv", None] = board
+            self.assertIn("position 2", self.run_report())
+            with zipfile.ZipFile(z, "w") as arc:
+                arc.writestr("bad.csv", "Rank,TeamId,Score\n1,10,101\n3,11,202")
+            with self.assertRaises(KeyError):
+                s.read_archive(z)
+
     def test_deny_arbitrary_cli_operations(self):
+        self.assertEqual(s.command("ranked-csv")[1:5], ["competitions", "leaderboard",
+                                                         "santa-2026", "--download"])
         self.assertEqual(set(s.COMMANDS), {"submission-limits", "submissions",
                                           "leaderboard", "team-submissions"})
         for kind in ("submit", "files", "download", "submission-download", "config"):
