@@ -1,0 +1,36 @@
+name: Santa 2026 read-only status
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: santa-readonly
+  cancel-in-progress: false
+jobs:
+  status:
+    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/santa_status.py
+            /tools/kaggle-linux-py312.lock
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install hash-locked official CLI without credentials
+        run: |
+          python -m venv "$RUNNER_TEMP/cli"
+          "$RUNNER_TEMP/cli/bin/python" -Im pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --require-hashes -r tools/kaggle-linux-py312.lock
+          "$RUNNER_TEMP/cli/bin/python" -Im pip check
+          "$RUNNER_TEMP/cli/bin/kaggle" --version
+      - name: Read team status and public leaderboard
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          ulimit -c 0
+          "$RUNNER_TEMP/cli/bin/python" -I tools/santa_status.py
