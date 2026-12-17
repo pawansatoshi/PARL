@@ -17,11 +17,11 @@ Read AGENTS.md and missions/registry.json. FrontierOR first, Elf Calculator seco
 
 ## Sources
 - https://frontieror-challenge.com/
-- https://www.kaggle.com/competitions/santa-2026 (rules not verified)
+- https://www.kaggle.com/competitions/santa-2026/rules (reviewed December 17, 2026, recheck before entering)
 - https://proximityprize.org/
 - https://better.codes/
 
-This repository is public at initialization. Keep unpublished research and secrets out of it; switch to private before committing confidential findings. Do not change other repositories. Human review required before competition submission.
+The owner keeps this repository public. Keep unpublished research, restricted competition materials and secrets outside it. Do not change other repositories. Human review required before competition submission.
 
 ## Santa 2026 status
 
@@ -38,11 +38,11 @@ the team's UTC daily allowance and valid total, leading scores, and a confirmed
 public team position when available. The allowance comes directly from
 Kaggle's submission-limits endpoint. The API can return all zeros before
 team enrollment. These numbers alone do not establish eligibility.
-A public position uses the rank in Kaggle’s public leaderboard CSV.
-The code reads the CSV in a temporary directory and discards it. If the
-export is unavailable, it uses the one-based order of the live API view. The checker matches a public submission ID against the authenticated
-account. The fallback scans at most 40 pages and flags partial results. ID checks cover at most eight teams
-tied at the best recent public score. An unconfirmed match leaves rank unknown.
+A public position is the one-based order returned by Kaggle, including
+tie order. The checker matches a public submission ID to the authenticated
+account. It scans at most 40 pages and flags partial results. ID checks
+cover at most eight teams tied at the best recent public score.
+An unconfirmed match leaves rank unknown.
 Failures print fixed diagnostic categories. Check the secret, competition
 enrollment, API availability and CLI format privately.
 

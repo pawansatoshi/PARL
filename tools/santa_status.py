@@ -1,6 +1,4 @@
 """Read only Santa 2026 metadata. Caller must treat all CLI output as private."""
-import csv
-import io
 import json
 import os
 from pathlib import Path
@@ -8,7 +6,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import zipfile
 
 SLUG = "santa-2026"
 PAGE_SIZE = 200
@@ -45,9 +42,6 @@ def score(value):
 
 
 def command(kind, arg=None):
-    if kind == "ranked-csv":
-        require(arg is None)
-        return ["-W", "competitions", "leaderboard", SLUG, "--download", "--quiet", "--path", "."]
     args = ["-W", "competitions", kind, *COMMANDS[kind]]
     if kind == "team-submissions":
         require(natural(arg) > 0)
@@ -70,10 +64,6 @@ def query(home, token, kind, arg=None):
              "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
-    if kind == "ranked-csv":
-        # This is the public competition leaderboard only. Read it in memory
-        # without extracting any paths or returning user-controlled strings.
-        return read_archive(Path(home) / (SLUG + ".zip"))
     return result.stdout.decode("utf-8").strip()
 
 
@@ -112,43 +102,9 @@ def history(raw):
     return statuses, completed
 
 
-def read_archive(path):
-    with zipfile.ZipFile(path) as z:
-        candidates = [x for x in z.infolist() if x.filename.lower().endswith(".csv")]
-        require(len(candidates) == 1 and candidates[0].file_size <= 32 * 1024**2)
-        src = io.StringIO(z.read(candidates[0]).decode("utf-8-sig"), newline="")
-    data = csv.DictReader(src)
-    fields = {f.replace(" ", "").lower(): f for f in data.fieldnames}
-    if not {"rank", "teamid", "score"} <= fields.keys():
-        print("Export has no ranked schema")
-        raise ValueError()
-    ranked = []
-    seen = set()
-    for row in data:
-        rank = natural(int(row[fields["rank"]]))
-        team = natural(int(row[fields["teamid"]]))
-        require(rank and team and team not in seen)
-        ranked.append((rank, team, score(row[fields["score"]])))
-        seen.add(team)
-    ranked.sort(key=lambda r: r[0])
-    require(ranked)
-    # Kaggle may give equal rank to teams that tied. Preserve the rank field.
-    for i, (rank, _, points) in enumerate(ranked):
-        tied = i and ranked[i-1][2] == points and ranked[i-1][0] == rank
-        require((rank == i+1 or tied) and (i == 0 or points >= ranked[i-1][2]))
-    return ranked
-
-
 def leaderboard(get):
-    try:
-        return get("ranked-csv"), True
-    except subprocess.SubprocessError:
-        print("Rank export unavailable")
-    except (FileNotFoundError, zipfile.BadZipFile):
-        print("Rank archive unavailable")
-    except Exception:
-        print("Rank export validation failed")
-    print("Using leaderboard view")
+    # The CLI emits a cursor line before the projected JSON page. On some
+    # competitions the last cursor yields a final empty response.
     token = None
     seen = set()
     teams = set()
@@ -160,7 +116,7 @@ def leaderboard(get):
             token = match[1] if match else None
             if match:
                 raw = raw[match.end():]
-            if raw == "No results found" and board:
+            if raw in {"No results found", "[]"} and board and not token:
                 return board, True
             page = rows(raw)
             require(page)
@@ -184,11 +140,11 @@ def leaderboard(get):
                 print("Repeated team or unstable ordering")
                 return board, False
             teams.add(team)
-            board.append((len(board)+1, team, points))
+            board.append((len(board) + 1, team, points))
         if not token:
             return board, True
         if token in seen:
-            print("Pagination stopped repeating cursor")
+            print("Pagination stopped at a repeated cursor")
             break
         seen.add(token)
     return board, False
