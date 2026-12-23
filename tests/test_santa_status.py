@@ -83,6 +83,24 @@ class SantaTests(unittest.TestCase):
         self.assertIn("last page reached 0", out)
         self.assertIn("Rank unconfirmed", out)
 
+    def test_outdated_cli_notice_is_removed(self):
+        notice = ("Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.5), "
+                  "please consider upgrading to the latest version (2.2.6)\n")
+        for body in ('{"numAllowedNow":100}', "Next Page Token = abc\n[]"):
+            done = subprocess.CompletedProcess([], 0, stdout=(notice + body).encode())
+            with patch("subprocess.run", return_value=done):
+                self.assertEqual(s.query("/", "PRIVATE", "submission-limits"), body)
+        self.assertEqual(s.without_notice("Warning: other\n{}"), "Warning: other\n{}")
+        self.assertEqual(s.without_notice("{}\n" + notice), "{}\n" + notice)
+
+    def test_leader_name_is_neutralised(self):
+        self.responses["leaderboard", None] = json.dumps(
+            [dict(teamId=10, teamName="Elf\n::error::x", score="101")])
+        out = self.run_report()
+        self.assertIn("Rank 1 Elf???error??x | score 101 | read ", out)
+        self.assertEqual(s.label(None), "unnamed")
+        self.assertEqual(len(s.label("a" * 500)), 60)
+
     def test_no_credential_no_requests(self):
         with patch.dict(os.environ, {}, clear=True), patch("subprocess.run") as run:
             with redirect_stdout(StringIO()):

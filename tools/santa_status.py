@@ -1,4 +1,5 @@
 """Read only Santa 2026 metadata. Caller must treat all CLI output as private."""
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ COMMANDS = {
     "submissions": [SLUG, "--page-size", str(PAGE_SIZE), "--format",
                     "json(ref,status,publicScore)"],
     "leaderboard": [SLUG, "--show", "--page-size", str(PAGE_SIZE),
-                    "--format", "json(teamId,score)"],
+                    "--format", "json(teamId,teamName,score)"],
     "team-submissions": ["--format", "json(id)"],
 }
 
@@ -39,6 +40,20 @@ def score(value):
     n = int(s.split(".")[0].replace(",", ""))
     require(0 < n <= 4_096_000)
     return n
+
+
+def label(value):
+    # Team names are chosen by strangers. Keep only plain visible characters so
+    # that a name can never form a workflow command or a second log line.
+    s = re.sub(r"[^\w .,'&()+-]", "?", str(value or ""), flags=re.ASCII).strip()
+    return s[:60] or "unnamed"
+
+
+def without_notice(raw):
+    # The CLI authenticates while it is being imported, before it reads -W, so
+    # a newer Kaggle release puts exactly one notice line ahead of the output.
+    return re.sub(r"\AWarning: Looks like you're using an outdated `kaggle` "
+                  r"version [^\r\n]*(?:\r?\n|\Z)", "", raw)
 
 
 def command(kind, arg=None):
@@ -64,7 +79,7 @@ def query(home, token, kind, arg=None):
              "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
-    return result.stdout.decode("utf-8").strip()
+    return without_notice(result.stdout.decode("utf-8")).strip()
 
 
 def limits(raw):
@@ -140,7 +155,7 @@ def leaderboard(get):
                 print("Repeated team or unstable ordering")
                 return board, False
             teams.add(team)
-            board.append((len(board) + 1, team, points))
+            board.append((len(board) + 1, team, points, label(entry.get("teamName"))))
         if not token:
             return board, True
         if token in seen:
@@ -156,7 +171,7 @@ def find_position(get, board, completed):
     if not completed:
         return None
     best = min(completed.values())
-    candidates = [(i, team) for i, team, s in board if s == best]
+    candidates = [(i, team) for i, team, s, _ in board if s == best]
     for rank, team in candidates[:MAX_MATCHES]:
         for row in rows(get("team-submissions", team)):
             if completed.get(natural(row["id"])) == best:
@@ -178,7 +193,9 @@ def report(get):
         stage = "public leaderboard"
         board, complete = leaderboard(get)
         print(f"Public teams read {len(board)} | last page reached {int(complete)}")
-        print("Leading scores " + " ".join(str(n) for _, _, n in board[:4]))
+        print("Leading scores " + " ".join(str(n) for _, _, n, _ in board[:4]))
+        when = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        print(f"Rank 1 {board[0][3]} | score {board[0][2]} | read {when}")
         stage = "rank cross-check"
         position = find_position(get, board, completed)
         if position:
