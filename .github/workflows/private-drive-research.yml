@@ -1,6 +1,12 @@
 name: PARL private Drive research
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/private-drive-research.yml
+      - tools/drive_research.py
+      - tests/test_private_drive_research.py
   schedule:
     - cron: '17 */6 25-31 12 *'
     - cron: '17 */6 1-28 1 *'
@@ -10,10 +16,20 @@ concurrency:
   group: parl-private-drive-research
   cancel-in-progress: false
 jobs:
+  public-validation:
+    # One short no-secret test on transport-code changes only. Public standard runner.
+    if: github.event_name == 'push' && github.repository == 'pawansatoshi/PARL' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_private_drive_research.py -q
   bounded-research:
     # Only standard free public-repository runners; owner must verify zero-overage
     # budget and set the variable before any runner can start.
-    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.PARL_ZERO_OVERAGE_VERIFIED == '1'
+    if: github.event_name != 'push' && github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.PARL_ZERO_OVERAGE_VERIFIED == '1'
     environment: parl-research
     runs-on: ubuntu-24.04
     timeout-minutes: 5
