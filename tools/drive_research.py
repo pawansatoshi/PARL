@@ -125,8 +125,18 @@ def pack(root):
  return b.getvalue()
 # Compute admission before compiling anything. The private ledger, not a
 # public parameter list, determines whether an evidence-backed arm can fit.
-DAILY_SEARCH_CPU=180.0
-BATCH_SEARCH_CPU=45.0
+# Four bounded development/benchmark runs per UTC day on the standard runner.
+# 3 workers leave one advertised Linux vCPU for verifier/I/O; 450 CPU s
+# fits within 180 s of test wall time plus checkpoint and compiler overhead.
+# These are engineering safety ceilings, not a provider entitlement.
+DAILY_SEARCH_CPU=1800.0
+BATCH_SEARCH_CPU=450.0
+WORKERS=3
+SEARCH_WALL=180
+MAX_JOBS=200
+MIN_RATE=.05
+RECENT_WINDOW=24
+MIN_RECENT_TRIALS=16
 def ledger_path(root):return root/'autonomous/state/research.sqlite3'
 def utc_day():return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 def usage(db,day):
@@ -141,18 +151,36 @@ def identities(root):
  return {m:sha(b'cpp17/O3\0'+b''.join((root/p).read_bytes() for p in paths)) for m,paths in pairs.items() if all((root/p).is_file() for p in paths)}
 def admission(root,day):
  engines=identities(root)
+ # Budget follows the count of genuinely new input/engine pairs and their measured
+ # recent cost. Exhausted cohorts and poor recent returns do not justify more CI.
+ fpath=root/'phase6/families_bound.csv'
+ if not fpath.is_file():fpath=root/'phase2/bounds_final.csv'
+ with fpath.open(newline='') as f:families={r['id']:r['family'] for r in csv.DictReader(f)}
  with sqlite3.connect(ledger_path(root)) as db:
   spent=usage(db,day);remaining=min(BATCH_SEARCH_CPU,DAILY_SEARCH_CPU-spent)
-  minimum=math.inf
+  if remaining<=0:return 0.0,spent
+  dbhash=db.execute("SELECT v FROM meta WHERE k='dataset'").fetchone()[0]
+  best=[(k,sha(json.dumps(json.loads(p),sort_keys=True,separators=(',',':')).encode()),families.get(k)) for k,p in db.execute('SELECT id,program FROM best')]
+  minimum=math.inf;demand=0.0
   for arm,spec in db.execute('SELECT id,spec FROM arms'):
    a=json.loads(spec);key=engines.get(a['mode'])
    if key is None:continue
    cap=float(a['cpu'])*1.35
    if not math.isfinite(cap) or cap<=0:fail('invalid arm reservation')
-   evidence=db.execute("SELECT coalesce(sum(saved),0),coalesce(sum(charge),0),count(*),sum(status='error') FROM jobs WHERE arm=? AND enginehash=? GROUP BY family",(arm,key)).fetchall()
-   if any(saved>0 and saved/max(.02,charge)>=.05 and not (count>=4 and errors>=count*.75) for saved,charge,count,errors in evidence):
+   evidence=db.execute("SELECT family,coalesce(sum(saved),0),coalesce(sum(charge),0),count(*),sum(status='error') FROM jobs WHERE arm=? AND enginehash=? GROUP BY family",(arm,key)).fetchall()
+   tried={(k,h) for k,h in db.execute('SELECT puzzle,inputhash FROM jobs WHERE arm=? AND enginehash=?',(arm,key))}
+   for fam,saved,charge,count,errors in evidence:
+    if saved<=0 or saved/max(.02,charge)<MIN_RATE or (count>=4 and errors>=count*.75):continue
+    recent=db.execute("SELECT coalesce(saved,0),charge,status FROM jobs WHERE arm=? AND enginehash=? AND family=? AND status IN ('done','error') ORDER BY jid DESC LIMIT ?",(arm,key,fam,RECENT_WINDOW)).fetchall()
+    if len(recent)>=MIN_RECENT_TRIALS and (sum(x[0] for x in recent)/max(.02,sum(x[1] for x in recent))<MIN_RATE or sum(x[2]=='error' for x in recent)>=len(recent)*.75):continue
+    untried=sum((k,h if a['mode'] in ('group','bank') else dbhash) not in tried for k,h,f in best if f==fam)
+    if not untried:continue
+    measured=sum(x[1] for x in recent)/len(recent) if recent else charge/count
+    estimate=max(.02,min(cap,2*measured))
+    demand+=max(cap,untried*estimate)
     minimum=min(minimum,cap)
-  return (remaining if remaining>=minimum else 0.0),spent
+  amount=min(remaining,demand)
+  return (amount if amount>=minimum else 0.0),spent
 def reserve(root,day,lease,amount):
  with sqlite3.connect(ledger_path(root)) as db:
   with db:
@@ -204,9 +232,9 @@ def run():
    quiet(['g++','-O3','-std=c++17','autonomous/'+stem+'.cpp','-o','autonomous/'+stem],root,35)
   if (root/'phase7/bank_closure.cpp').is_file() and (root/'phase7/bank_tournament.py').is_file():
    quiet(['g++','-O3','-std=c++17','phase7/bank_closure.cpp','-o','phase7/bank_closure'],root,35)
-  args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers','2','--batch-cpu',str(batch),'--daily-cpu','180','--wall','90','--max-jobs','80']
+  args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers',str(WORKERS),'--batch-cpu',str(batch),'--daily-cpu',str(DAILY_SEARCH_CPU),'--wall',str(SEARCH_WALL),'--max-jobs',str(MAX_JOBS)]
   if (root/'phase6/families_bound.csv').is_file():args+=['--families','phase6/families_bound.csv']
-  quiet(args,root,150)
+  quiet(args,root,240)
   after=verified(root)
   jobs,cpu,charged=job_snapshot(root,day)
   if utc_day()!=day or charged>DAILY_SEARCH_CPU+1e-8 or charged-prior_charge>batch+1e-8:

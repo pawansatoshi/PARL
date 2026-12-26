@@ -16,8 +16,8 @@ on:
       - tools/parl_oauth_setup.py
       - tests/test_private_drive_research.py
   schedule:
-    - cron: '17 */6 25-31 12 *'
-    - cron: '17 */6 1-28 1 *'
+    - cron: '09 4,10,16,22 25-31 12 *'
+    - cron: '09 4,10,16,22 1-28 1 *'
 permissions:
   contents: read
 concurrency:
@@ -41,7 +41,7 @@ jobs:
     if: github.event_name != 'push' && github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight') || (vars.PARL_ZERO_OVERAGE_VERIFIED == '1' && (github.event_name == 'schedule' || inputs.mode == 'research')))
     environment: parl-research
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

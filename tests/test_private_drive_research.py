@@ -88,25 +88,37 @@ class BudgetTests(unittest.TestCase):
   for name in ('autonomous/group.cpp','autonomous/generative.cpp','phase7/bank_closure.cpp','phase7/bank_tournament.py'):
    p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('synthetic')
   dbp=d.ledger_path(root);dbp.parent.mkdir(parents=True)
+  (root/'phase6').mkdir()
+  (root/'phase6/families_bound.csv').write_text('id,family\n'+''.join('p'+str(i)+',synthetic\n' for i in range(5)))
   with sqlite3.connect(dbp) as db:
-   db.executescript("CREATE TABLE arms(id TEXT,spec TEXT);CREATE TABLE jobs(day TEXT,arm TEXT,enginehash TEXT,family TEXT,saved INTEGER,charge REAL,status TEXT,cpu REAL);CREATE TABLE external_cpu(day TEXT,phase TEXT,charge REAL,PRIMARY KEY(day,phase));")
+   db.executescript("CREATE TABLE arms(id TEXT,spec TEXT);CREATE TABLE best(id TEXT,program TEXT);CREATE TABLE meta(k TEXT,v TEXT);CREATE TABLE jobs(jid INTEGER PRIMARY KEY,day TEXT,arm TEXT,enginehash TEXT,family TEXT,saved INTEGER,charge REAL,status TEXT,cpu REAL,puzzle TEXT,inputhash TEXT);CREATE TABLE external_cpu(day TEXT,phase TEXT,charge REAL,PRIMARY KEY(day,phase));")
    db.execute('INSERT INTO arms VALUES(?,?)',('a',json.dumps({'mode':'bank','cpu':4})))
-   db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?)',('2000-01-01','a',d.identities(root)['bank'],'synthetic',2,4,'done',4))
+   db.execute('INSERT INTO meta VALUES(?,?)',('dataset','synthetic'))
+   db.executemany('INSERT INTO best VALUES(?,?)',[('p'+str(i),'[]') for i in range(5)])
+   db.execute('INSERT INTO jobs(day,arm,enginehash,family,saved,charge,status,cpu,puzzle,inputhash) VALUES(?,?,?,?,?,?,?,?,?,?)',('2000-01-01','a',d.identities(root)['bank'],'synthetic',2,4,'done',4,'p0',d.sha(b'[]')))
    db.execute('INSERT INTO external_cpu VALUES(?,?,?)',('2026-12-26','prior',spent))
  def test_admission_and_lease(self):
   with tempfile.TemporaryDirectory() as td:
-   root=pathlib.Path(td);self.fixture(root,170)
-   amount,spent=d.admission(root,'2026-12-26');self.assertEqual((amount,spent),(10,170))
+   root=pathlib.Path(td);self.fixture(root,1790)
+   amount,spent=d.admission(root,'2026-12-26');self.assertEqual((amount,spent),(10,1790))
    d.reserve(root,'2026-12-26','test-lease',amount)
-   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,180))
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,1800))
    d.release(root,'2026-12-26','test-lease')
-   self.assertEqual(d.admission(root,'2026-12-26'),(10,170))
+   self.assertEqual(d.admission(root,'2026-12-26'),(10,1790))
    with self.assertRaises(RuntimeError):d.reserve(root,'2026-12-26','bad',11)
  def test_budget_below_evidence_reservation(self):
   with tempfile.TemporaryDirectory() as td:
-   root=pathlib.Path(td);self.fixture(root,176)
-   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,176))
-   self.assertEqual(d.admission(root,'2026-12-27'),(45,0))
+   root=pathlib.Path(td);self.fixture(root,1796)
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,1796))
+   self.assertAlmostEqual(d.admission(root,'2026-12-27')[0],21.6)
+ def test_recent_no_return_and_exhausted_cases_retire(self):
+  import sqlite3
+  with tempfile.TemporaryDirectory() as td:
+   root=pathlib.Path(td);self.fixture(root,0)
+   with sqlite3.connect(d.ledger_path(root)) as db:
+    for i in range(24):
+     db.execute('INSERT INTO jobs(day,arm,enginehash,family,saved,charge,status,cpu,puzzle,inputhash) VALUES(?,?,?,?,?,?,?,?,?,?)',('2000-01-01','a',d.identities(root)['bank'],'synthetic',0,1,'done',1,'p0','older'))
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,0))
  def test_stale_engine_not_admitted(self):
   with tempfile.TemporaryDirectory() as td:
    root=pathlib.Path(td);self.fixture(root,0)
