@@ -6,7 +6,7 @@ on:
         description: Authorization check or bounded research
         type: choice
         options: [preflight, research]
-        default: preflight
+        default: research
         required: true
   push:
     branches: [main]

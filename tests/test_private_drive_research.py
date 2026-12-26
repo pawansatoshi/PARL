@@ -82,4 +82,47 @@ class AuthorizationTests(unittest.TestCase):
    self.assertEqual(set(v['scopes']),{h.SCOPE});self.assertEqual(v['bootstrap_sha256'],h.sha(archive.read_bytes()))
    self.assertNotIn('refresh-synthetic',out.getvalue());self.assertNotIn('secret-synthetic',out.getvalue())
    with self.assertRaises(h.SafeError):h.save(config,v)
+class BudgetTests(unittest.TestCase):
+ def fixture(self,root,spent):
+  import sqlite3
+  for name in ('autonomous/group.cpp','autonomous/generative.cpp','phase7/bank_closure.cpp','phase7/bank_tournament.py'):
+   p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('synthetic')
+  dbp=d.ledger_path(root);dbp.parent.mkdir(parents=True)
+  with sqlite3.connect(dbp) as db:
+   db.executescript("CREATE TABLE arms(id TEXT,spec TEXT);CREATE TABLE jobs(day TEXT,arm TEXT,enginehash TEXT,family TEXT,saved INTEGER,charge REAL,status TEXT,cpu REAL);CREATE TABLE external_cpu(day TEXT,phase TEXT,charge REAL,PRIMARY KEY(day,phase));")
+   db.execute('INSERT INTO arms VALUES(?,?)',('a',json.dumps({'mode':'bank','cpu':4})))
+   db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?)',('2000-01-01','a',d.identities(root)['bank'],'synthetic',2,4,'done',4))
+   db.execute('INSERT INTO external_cpu VALUES(?,?,?)',('2026-12-26','prior',spent))
+ def test_admission_and_lease(self):
+  with tempfile.TemporaryDirectory() as td:
+   root=pathlib.Path(td);self.fixture(root,170)
+   amount,spent=d.admission(root,'2026-12-26');self.assertEqual((amount,spent),(10,170))
+   d.reserve(root,'2026-12-26','test-lease',amount)
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,180))
+   d.release(root,'2026-12-26','test-lease')
+   self.assertEqual(d.admission(root,'2026-12-26'),(10,170))
+   with self.assertRaises(RuntimeError):d.reserve(root,'2026-12-26','bad',11)
+ def test_budget_below_evidence_reservation(self):
+  with tempfile.TemporaryDirectory() as td:
+   root=pathlib.Path(td);self.fixture(root,176)
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,176))
+   self.assertEqual(d.admission(root,'2026-12-27'),(45,0))
+ def test_stale_engine_not_admitted(self):
+  with tempfile.TemporaryDirectory() as td:
+   root=pathlib.Path(td);self.fixture(root,0)
+   (root/'phase7/bank_closure.cpp').write_text('changed')
+   self.assertEqual(d.admission(root,'2026-12-26'),(0.0,0))
+ def test_noop_research_no_upload_or_compile(self):
+  import contextlib
+  from unittest.mock import patch
+  original=bundle();calls=[]
+  class LocalStore:
+   def latest(self,require_marker):calls.append(('read',require_marker));return original
+   def upload(self,data):raise AssertionError('no write for denied admission')
+  env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'schedule','PARL_ZERO_OVERAGE_VERIFIED':'1','PARL_DRIVE_CONFIG':'{}'}
+  out=io.StringIO()
+  with patch.dict(os.environ,env,clear=True),patch.object(d,'Drive',return_value=LocalStore()),patch.object(d,'verified',return_value=100),patch.object(d,'admission',return_value=(0,176)),patch.object(d,'quiet',side_effect=AssertionError('no compiler')),contextlib.redirect_stdout(out):
+   d.run()
+  self.assertEqual(calls,[('read',True)])
+  self.assertIn('No research executed',out.getvalue())
 if __name__=='__main__':unittest.main()

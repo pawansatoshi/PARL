@@ -4,7 +4,7 @@
 No secret, private program, score, or subprocess output is printed.
 Only an explicitly authorized OAuth drive.file grant may be used.
 """
-import csv,hashlib,io,json,os,pathlib,re,sqlite3,subprocess,sys,tempfile,time,urllib.parse,urllib.request,uuid,zipfile
+import csv,datetime,hashlib,io,json,math,os,pathlib,re,sqlite3,subprocess,sys,tempfile,time,urllib.parse,urllib.request,uuid,zipfile
 MAX_ZIP=12*1024*1024
 MAX_UNPACKED=48*1024*1024
 API='https://www.googleapis.com/drive/v3'
@@ -123,6 +123,51 @@ def pack(root):
    p=root/name
    if p.is_file():z.write(p,name)
  return b.getvalue()
+# Compute admission before compiling anything. The private ledger, not a
+# public parameter list, determines whether an evidence-backed arm can fit.
+DAILY_SEARCH_CPU=180.0
+BATCH_SEARCH_CPU=45.0
+def ledger_path(root):return root/'autonomous/state/research.sqlite3'
+def utc_day():return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+def usage(db,day):
+ charge=0.0
+ for table in ('jobs','external_cpu'):
+  value=float(db.execute('SELECT coalesce(sum(charge),0) FROM '+table+' WHERE day=?',(day,)).fetchone()[0])
+  if not math.isfinite(value) or value<0:fail('invalid private budget ledger')
+  charge+=value
+ return charge
+def identities(root):
+ pairs={'group':('autonomous/group.cpp',),'geometry':('autonomous/generative.cpp',),'bank':('phase7/bank_closure.cpp','phase7/bank_tournament.py')}
+ return {m:sha(b'cpp17/O3\0'+b''.join((root/p).read_bytes() for p in paths)) for m,paths in pairs.items() if all((root/p).is_file() for p in paths)}
+def admission(root,day):
+ engines=identities(root)
+ with sqlite3.connect(ledger_path(root)) as db:
+  spent=usage(db,day);remaining=min(BATCH_SEARCH_CPU,DAILY_SEARCH_CPU-spent)
+  minimum=math.inf
+  for arm,spec in db.execute('SELECT id,spec FROM arms'):
+   a=json.loads(spec);key=engines.get(a['mode'])
+   if key is None:continue
+   cap=float(a['cpu'])*1.35
+   if not math.isfinite(cap) or cap<=0:fail('invalid arm reservation')
+   evidence=db.execute("SELECT coalesce(sum(saved),0),coalesce(sum(charge),0),count(*),sum(status='error') FROM jobs WHERE arm=? AND enginehash=? GROUP BY family",(arm,key)).fetchall()
+   if any(saved>0 and saved/max(.02,charge)>=.05 and not (count>=4 and errors>=count*.75) for saved,charge,count,errors in evidence):
+    minimum=min(minimum,cap)
+  return (remaining if remaining>=minimum else 0.0),spent
+def reserve(root,day,lease,amount):
+ with sqlite3.connect(ledger_path(root)) as db:
+  with db:
+   if amount<=0 or usage(db,day)+amount>DAILY_SEARCH_CPU+1e-8:fail('daily research budget exceeded')
+   db.execute('INSERT INTO external_cpu(day,phase,charge) VALUES(?,?,?)',(day,lease,amount))
+  db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+def release(root,day,lease):
+ with sqlite3.connect(ledger_path(root)) as db:
+  with db:
+   if db.execute('DELETE FROM external_cpu WHERE day=? AND phase=?',(day,lease)).rowcount!=1:fail('reservation missing')
+  db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+def job_snapshot(root,day):
+ with sqlite3.connect(ledger_path(root)) as db:
+  n,cpu=db.execute("SELECT count(*),coalesce(sum(cpu),0) FROM jobs WHERE day=? AND status IN ('done','error')",(day,)).fetchone()
+  return n,float(cpu),usage(db,day)
 def run():
  if os.environ.get('GITHUB_REPOSITORY')!='pawansatoshi/PARL' or os.environ.get('GITHUB_REF')!='refs/heads/main':fail('disallowed repository/ref')
  preflight=os.environ.get('PARL_PREFLIGHT_ONLY')=='1' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
@@ -142,20 +187,39 @@ def run():
    store.upload(original)
    print('PASS: restricted offline authorization, owner-only state, quota, independent checkpoint validation and private read/write. No research executed.')
    return
+  day=utc_day()
+  batch,spent=admission(root,day)
+  if not batch:
+   print('No research executed: daily budget or evidence-backed arm admission is closed.');return
+  # Immutable pessimistic reservation is durable even if the runner crashes.
+  # Only the local working copy releases it until a validated successor is uploaded.
+  lease='remote-search-reservation-'+uuid.uuid4().hex
+  reserve(root,day,lease,batch)
+  verified(root)
+  store.upload(pack(root))
+  release(root,day,lease)
+  prior_jobs,prior_cpu,prior_charge=job_snapshot(root,day)
   with (root/'autonomous/state/champion.csv').open(newline='') as f:before_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
   for stem in ('group','generative'):
    quiet(['g++','-O3','-std=c++17','autonomous/'+stem+'.cpp','-o','autonomous/'+stem],root,35)
   if (root/'phase7/bank_closure.cpp').is_file() and (root/'phase7/bank_tournament.py').is_file():
    quiet(['g++','-O3','-std=c++17','phase7/bank_closure.cpp','-o','phase7/bank_closure'],root,35)
-  args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers','2','--batch-cpu','45','--daily-cpu','180','--wall','90','--max-jobs','80']
+  args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers','2','--batch-cpu',str(batch),'--daily-cpu','180','--wall','90','--max-jobs','80']
   if (root/'phase6/families_bound.csv').is_file():args+=['--families','phase6/families_bound.csv']
   quiet(args,root,150)
   after=verified(root)
+  jobs,cpu,charged=job_snapshot(root,day)
+  if utc_day()!=day or charged>DAILY_SEARCH_CPU+1e-8 or charged-prior_charge>batch+1e-8:
+   fail('budget transaction exceeded reservation')
+  if jobs<prior_jobs or cpu<prior_cpu:fail('job ledger regression')
   if after>before:fail('regression')
   with (root/'autonomous/state/champion.csv').open(newline='') as f:after_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
   if before_rows.keys()!=after_rows.keys() or any(after_rows[k]>v for k,v in before_rows.items()):fail('per-puzzle regression')
   data=pack(root);store.upload(data)
- print('Private state independently verified and preserved.')
+ if jobs>prior_jobs and cpu>prior_cpu:
+  print('Private computational jobs executed; state independently verified and preserved.')
+ else:
+  print('No research executed: no completed positive-CPU job; verified state preserved.')
 if __name__=='__main__':
  try:run()
  except Exception:
