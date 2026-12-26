@@ -169,3 +169,70 @@ Your success metric is not the number of agents, plugins, skills, experiments or
 Your success metric is the strongest independently verified competition score and ultimately official Kaggle Rank 1.
 
 **MISSION: WIN PARL.**
+
+## 12. Final architecture and mathematical research design
+
+This extension is an implementation blueprint, not a claim that the proposed engines are already implemented. Preserve existing working infrastructure; do not build redundant agents or services.
+
+```mermaid
+flowchart TD
+ A[Chief research coordinator] --> B[Private evidence and puzzle-family profiler]
+ B --> C[Classical and modern mathematical hypothesis portfolio]
+ C --> D[Executable synthesis and evolutionary workers]
+ D --> E[Register-aware lowering and scheduling]
+ E --> F[Independent validator and actual instruction scoring]
+ F --> G[Private per-puzzle champion merge]
+ G --> H[Drive checkpoint and SQLite evidence ledger]
+ H --> A
+ I[GitHub scheduler and budget controller] --> D
+ J[Hugging Face research and permitted model inference] --> C
+```
+
+### External research portfolio
+
+Audit these candidate sources for actual relevance, license, dependencies, reproducibility, and compatibility with the competition instruction semantics. Pin reviewed versions. Do not assume a source is suitable merely because it is listed; no exhaustive worldwide audit is claimed.
+
+| Source | Transferable method |
+| --- | --- |
+| https://github.com/google-deepmind/funsearch | Evaluator-driven program evolution |
+| https://deepmind.google/technologies/alphaevolve/ | Population-based algorithm discovery; methodology, not assumed free service access |
+| https://github.com/egraphs-good/egg | Equality saturation and cost-aware extraction |
+| https://github.com/mmcloughlin/addchain | Addition-chain search and shared intermediates |
+| https://github.com/uw-math-ai/PolyArithmeticCircuitsRL | Learned arithmetic circuit synthesis; verify repository and applicability |
+| https://github.com/Z3Prover/z3 | Bounded exact synthesis and counterexamples |
+| https://github.com/google/souper | Superoptimization patterns |
+| https://github.com/google/or-tools | Constraint scheduling and register allocation |
+| https://github.com/SynthesisLab/MBA | Mixed Boolean-arithmetic synthesis; verify repository and semantics |
+| https://github.com/sympy/sympy | Symbolic identities and factorization |
+| https://github.com/leanprover/lean4 | Optional formal correctness proofs |
+| https://github.com/ehw-fit/ariths-gen | Arithmetic circuit construction patterns |
+
+### Classical and modern mathematical knowledge
+
+Translate documented methods into testable algorithms, not personality simulations or unsupported claims of historical genius:
+- Aryabhata: kuttaka and integer decomposition; Brahmagupta: algebraic identities; Bhaskara II: cyclic integer search; Ramanujan: identity and pattern hypotheses.
+- Euclid: recursive GCD and quotient decomposition; Gauss and Fermat: modular arithmetic; Euler: number-theoretic transformations; Lagrange: constrained optimization.
+- Bellman: dynamic programming; Knuth: addition chains and algorithm analysis; Strassen: arithmetic operation reduction; Boole: Boolean simplification where legal; Turing and von Neumann: program and computation models.
+- Modern research: Sumit Gulwani (program synthesis), Max Willsey and collaborators (e-graphs), Leonardo de Moura (SMT), Judea Pearl (heuristic reasoning), David Silver (search and reinforcement learning), Demis Hassabis and DeepMind teams (scientific discovery), Ilya Sutskever (learned reasoning), Noam Brown (strategic search). Verify specific publications and extract concrete methods rather than imitating individuals.
+
+### Eight executable research skills
+
+Extend the existing four skills with the following capabilities; implement as modules within existing skills when that avoids duplication:
+1. Mathematical Identity Discovery: generate identities, prove or exhaustively validate applicable semantics.
+2. Global Addition Chain Synthesis: jointly optimize targets and reusable intermediates.
+3. Evolutionary Algorithm Discovery: mutate and recombine solver strategies against a fixed evaluator.
+4. Mathematical Lower Bound Analysis: distinguish proven bounds from heuristics; prioritize high-gap puzzles.
+5. Cross-Puzzle Pattern Intelligence: cluster permitted puzzle features and test generalization on holdouts.
+6. Register-Aware Superoptimizer: integrate liveness, scheduling, spills and actual instruction costs into search.
+7. Exact Constraint Solver: bounded SAT/SMT/CP search with timeouts, symmetry breaking and incumbent bounds.
+8. Research Knowledge Distillation: convert verified discoveries and negative results into reusable executable rules.
+
+### Execution interfaces and acceptance gates
+
+Coordinator reads private incumbent, puzzle features, experiment history and available budget; produces bounded jobs with hypothesis ID, engine version, seed, cohort, cost ceiling and stop conditions. Workers emit candidate programs and measured CPU usage, never directly replace champions. Lowering must obey the official instruction set, register limits and arithmetic semantics. Independent validator checks every candidate; merge only strict per-puzzle improvements and replay all 1,000 before promotion. Preserve checkpoint hash, parent hash, provenance, engine version, timing and negative evidence privately. Use atomic write-back and recovery tests. Keep confidential solver code, data, scores and logs out of public commits and public workflow artifacts.
+
+First profile actual cost and estimated reducible gap by puzzle family; select high-impact cohorts and matched holdouts. Compare each new method against incumbent under identical budgets, including register scheduling cost. Reject symbolic-only improvements that do not lower executable instruction count. Rank experiments by verified savings, plausible remaining upside, generalization and CPU cost; reserve exploration for genuinely new hypotheses. Do not repeat failed variants without documented changes. Implement the smallest useful pilot first, scale only on evidence, and combine complementary wins through private candidate exchange.
+
+### Deadline-driven execution order
+
+Immediately recover the latest private champion and verify actual scheduled computation. Audit prior experiments before starting new work. Prioritize global multi-target synthesis, register-aware extraction, exact target-closure and evaluator-driven algorithm evolution; test classical identities only where puzzle semantics justify them. Use existing compiled workers and scheduler, not a new infrastructure project. Maintain zero expenditure, provider and competition compliance, no unauthorized submissions, no AXIOM dependency, and no new repositories. If a model or tool is unavailable, record the blocker and use a permitted alternative. Report only verified score changes, concrete blockers and next high-value experiments. Rank 1 remains an objective, not a guarantee.
