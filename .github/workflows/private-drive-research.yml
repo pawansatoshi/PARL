@@ -1,0 +1,33 @@
+name: PARL private Drive research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 25-31 12 *'
+    - cron: '17 */6 1-28 1 *'
+permissions:
+  contents: read
+concurrency:
+  group: parl-private-drive-research
+  cancel-in-progress: false
+jobs:
+  bounded-research:
+    # Only standard free public-repository runners; owner must verify zero-overage
+    # budget and set the variable before any runner can start.
+    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.PARL_ZERO_OVERAGE_VERIFIED == '1'
+    environment: parl-research
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/drive_research.py
+      - name: Run and privately preserve bounded research
+        env:
+          PARL_DRIVE_CONFIG: ${{ secrets.PARL_DRIVE_CONFIG }}
+          PARL_ZERO_OVERAGE_VERIFIED: ${{ vars.PARL_ZERO_OVERAGE_VERIFIED }}
+        run: |
+          ulimit -c 0
+          umask 077
+          python3 -I tools/drive_research.py

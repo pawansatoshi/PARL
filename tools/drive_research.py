@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Public-safe transport for bounded research. Private code/data stay in Drive.
+
+No secret, private program, score, or subprocess output is printed.
+Only an explicitly authorized OAuth drive.file grant may be used.
+"""
+import csv,hashlib,io,json,os,pathlib,re,sqlite3,subprocess,sys,tempfile,time,urllib.parse,urllib.request,uuid,zipfile
+MAX_ZIP=12*1024*1024
+MAX_UNPACKED=48*1024*1024
+API='https://www.googleapis.com/drive/v3'
+UPLOAD='https://www.googleapis.com/upload/drive/v3/files'
+TOKEN='https://oauth2.googleapis.com/token'
+SCOPE='https://www.googleapis.com/auth/drive.file'
+MARKER='parl_private_state_v1'
+ALLOWED={
+ 'puzzles.csv','phase2/bounds_final.csv','phase4/champion.csv','solver/verify.py',
+ 'autonomous/group.cpp','autonomous/generative.cpp','autonomous/worker.py',
+ 'autonomous/supervisor.sh','autonomous/test_worker.py','autonomous/state/research.sqlite3',
+ 'autonomous/state/champion.csv','autonomous/state/manifest.json',
+ 'phase6/latent.cpp','phase6/audit_latent.py','phase6/latent_profile.json',
+ 'phase6/pair_seeds.cpp','phase6/pair_seeds.json','phase6/seed_tournament.py',
+ 'phase6/manifest.json','phase6/families_bound.csv','phase6/evidence.zip','README_PRIVATE.txt',
+ 'phase7/bank_closure.cpp','phase7/bank_tournament.py','phase7/potential.json','phase7/manifest.json','phase7/evidence.zip',
+}
+REQUIRED={'puzzles.csv','phase2/bounds_final.csv','phase4/champion.csv','solver/verify.py',
+ 'autonomous/group.cpp','autonomous/generative.cpp','autonomous/worker.py',
+ 'autonomous/state/research.sqlite3','autonomous/state/champion.csv','autonomous/state/manifest.json'}
+# Earlier private-repository deployment bundles may contain these inert files.
+IGNORE={'.github/workflows/private-research.yml','.gitignore'}
+FIELDS='id,name,mimeType,size,sha256Checksum,ownedByMe,shared,parents,permissions(type,role),createdTime,appProperties'
+def sha(data):return hashlib.sha256(data).hexdigest()
+def fail(msg):raise RuntimeError(msg)
+def request(url,method='GET',data=None,headers=None,limit=MAX_ZIP):
+ r=urllib.request.Request(url,data=data,method=method,headers=headers or {})
+ with urllib.request.urlopen(r,timeout=35) as response:
+  data=response.read(limit+1)
+ if len(data)>limit:fail('response too large')
+ return data
+def query(base,**params):return base+'?'+urllib.parse.urlencode(params)
+def private(meta):
+ # Refuse all shared objects, including domain/anyone access and collaborator grants.
+ return meta.get('ownedByMe') is True and meta.get('shared') is False and bool(meta.get('permissions')) and all(p.get('type')=='user' and p.get('role')=='owner' for p in meta['permissions'])
+def validate_id(value):
+ if not isinstance(value,str) or not re.fullmatch(r'[A-Za-z0-9_-]{10,128}',value):fail('invalid file id')
+ return value
+class Drive:
+ def __init__(self,cfg):
+  if set(cfg.get('scopes',[]))!={SCOPE}:fail('dedicated drive.file grant required')
+  self.folder=validate_id(cfg['folder_id']);self.bootstrap=validate_id(cfg['bootstrap_file_id'])
+  self.bootstrap_hash=cfg['bootstrap_sha256']
+  if not re.fullmatch(r'[0-9a-f]{64}',self.bootstrap_hash):fail('missing bootstrap hash')
+  body=urllib.parse.urlencode(dict(client_id=cfg['client_id'],client_secret=cfg['client_secret'],refresh_token=cfg['refresh_token'],grant_type='refresh_token')).encode()
+  response=json.loads(request(TOKEN,'POST',body,{'Content-Type':'application/x-www-form-urlencoded'},limit=8192))
+  if response.get('scope') and set(response['scope'].split())!={SCOPE}:fail('unexpected OAuth scope')
+  self.headers={'Authorization':'Bearer '+response['access_token']}
+  folder=self.meta(self.folder)
+  if not private(folder) or folder.get('mimeType')!='application/vnd.google-apps.folder':fail('folder is not owner-only')
+ def api(self,path,**params):return json.loads(request(query(API+path,**params),headers=self.headers))
+ def meta(self,fid):return self.api('/files/'+validate_id(fid),fields=FIELDS)
+ def latest(self):
+  r=self.api('/files',q=f"'{self.folder}' in parents and trashed = false and appProperties has {{ key='parl_state' and value='{MARKER}' }}",fields='files('+FIELDS+'),nextPageToken',pageSize=1,orderBy='createdTime desc')
+  if r.get('files'):
+   meta=r['files'][0]
+  else:
+   meta=self.meta(self.bootstrap)
+   if meta.get('sha256Checksum')!=self.bootstrap_hash:fail('bootstrap hash mismatch')
+  if not private(meta) or self.folder not in meta.get('parents',[]) or meta.get('mimeType')!='application/zip':fail('state is not an owner-only private zip')
+  data=request(query(API+'/files/'+validate_id(meta['id']),alt='media'),headers=self.headers)
+  if not meta.get('sha256Checksum') or sha(data)!=meta['sha256Checksum']:fail('state hash mismatch')
+  return data
+ def upload(self,data):
+  # Drive storage is not unbounded. Fail closed if a bounded quota is unavailable.
+  q=self.api('/about',fields='storageQuota').get('storageQuota',{})
+  if not q.get('limit') or int(q['limit'])-int(q.get('usage',q['limit']))<len(data)+10*1024*1024:fail('insufficient or unverified Drive headroom')
+  if len(data)>MAX_ZIP:fail('state exceeds transfer budget')
+  boundary=uuid.uuid4().hex
+  meta={'name':'PARL_private_state_'+time.strftime('%Y%m%dT%H%M%SZ',time.gmtime())+'.zip','mimeType':'application/zip','parents':[self.folder],'appProperties':{'parl_state':MARKER}}
+  body=(f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'.encode()+json.dumps(meta).encode()+f'\r\n--{boundary}\r\nContent-Type: application/zip\r\n\r\n'.encode()+data+f'\r\n--{boundary}--\r\n'.encode())
+  hdr={**self.headers,'Content-Type':f'multipart/related; boundary={boundary}'}
+  result=json.loads(request(query(UPLOAD,uploadType='multipart',fields='id'),'POST',body,hdr,8192))
+  m=self.meta(result['id'])
+  if not private(m) or self.folder not in m.get('parents',[]) or m.get('sha256Checksum')!=sha(data):fail('uploaded state verification failed')
+def unpack(data,root):
+ if len(data)>MAX_ZIP:fail('zip too large')
+ with zipfile.ZipFile(io.BytesIO(data)) as z:
+  seen=set();total=0
+  for x in z.infolist():
+   if x.filename in seen or x.filename not in ALLOWED|IGNORE or x.is_dir() or (x.external_attr>>16)&0o170000==0o120000:fail('unexpected zip entry')
+   seen.add(x.filename);total+=x.file_size
+   if total>MAX_UNPACKED:fail('archive expansion exceeds limit')
+   if x.filename in ALLOWED:
+    p=root/x.filename;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(x))
+  if not REQUIRED<=seen:fail('incomplete state bundle')
+def quiet(cmd,root,timeout):
+ # The research payload never sees OAuth credentials or other repository secrets.
+ env={k:os.environ[k] for k in ('PATH','HOME','LANG','LC_ALL','TMPDIR') if k in os.environ}
+ p=subprocess.run(cmd,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
+ if p.returncode:fail('private computation failed')
+ return p.stdout
+def verified(root):
+ cp=root/'autonomous/state/champion.csv';m=json.loads((root/'autonomous/state/manifest.json').read_text())
+ if sha(cp.read_bytes())!=m['sha256']:fail('champion hash mismatch')
+ if sha((root/'puzzles.csv').read_bytes())!=m['dataset_sha256']:fail('dataset hash mismatch')
+ result=quiet([sys.executable,'solver/verify.py','puzzles.csv','autonomous/state/champion.csv'],root,20).strip()
+ match=re.fullmatch(r'valid 1000 total (\d+)',result)
+ if not match or int(match[1])!=m['score'] or m['puzzles']!=1000:fail('independent verification failed')
+ with sqlite3.connect(root/'autonomous/state/research.sqlite3') as db:
+  if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':fail('ledger integrity failure')
+  n,total,bad=db.execute('select count(*),sum(score),sum(score>original) from best').fetchone()
+  if n!=1000 or total!=m['score'] or bad:fail('ledger regression or score mismatch')
+  with cp.open(newline='') as f:rows={r['id']:json.loads(r['program']) for r in csv.DictReader(f)}
+  for k,p,score in db.execute('select id,program,score from best'):
+   if k not in rows or rows[k]!=json.loads(p) or len(rows[k])!=score:fail('ledger and champion disagree')
+  db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+ return m['score']
+def pack(root):
+ b=io.BytesIO()
+ with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+  for name in sorted(ALLOWED):
+   p=root/name
+   if p.is_file():z.write(p,name)
+ return b.getvalue()
+def run():
+ if os.environ.get('GITHUB_REPOSITORY')!='pawansatoshi/PARL' or os.environ.get('GITHUB_REF')!='refs/heads/main':fail('disallowed repository/ref')
+ if os.environ.get('PARL_ZERO_OVERAGE_VERIFIED')!='1':fail('zero-overage authorization absent')
+ if os.environ.get('RUNNER_DEBUG')=='1':fail('debug logging is not permitted')
+ from datetime import datetime,timezone
+ if datetime.now(timezone.utc)>=datetime(2027,1,28,23,59,tzinfo=timezone.utc):fail('competition deadline')
+ cfg=json.loads(os.environ['PARL_DRIVE_CONFIG'])
+ store=Drive(cfg)
+ # Do not expose the credential to subprocesses even if malicious environment output occurs.
+ del os.environ['PARL_DRIVE_CONFIG']
+ with tempfile.TemporaryDirectory(prefix='parl-private-') as p:
+  root=pathlib.Path(p);unpack(store.latest(),root)
+  before=verified(root)
+  with (root/'autonomous/state/champion.csv').open(newline='') as f:before_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
+  for stem in ('group','generative'):
+   quiet(['g++','-O3','-std=c++17','autonomous/'+stem+'.cpp','-o','autonomous/'+stem],root,35)
+  if (root/'phase7/bank_closure.cpp').is_file() and (root/'phase7/bank_tournament.py').is_file():
+   quiet(['g++','-O3','-std=c++17','phase7/bank_closure.cpp','-o','phase7/bank_closure'],root,35)
+  args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers','2','--batch-cpu','45','--daily-cpu','180','--wall','90','--max-jobs','80']
+  if (root/'phase6/families_bound.csv').is_file():args+=['--families','phase6/families_bound.csv']
+  quiet(args,root,150)
+  after=verified(root)
+  if after>before:fail('regression')
+  with (root/'autonomous/state/champion.csv').open(newline='') as f:after_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
+  if before_rows.keys()!=after_rows.keys() or any(after_rows[k]>v for k,v in before_rows.items()):fail('per-puzzle regression')
+  data=pack(root);store.upload(data)
+ print('Private state independently verified and preserved.')
+if __name__=='__main__':
+ try:run()
+ except Exception:
+  # No traceback, URLs, response body, solver output, scores or secret values in public logs.
+  print('Private research batch stopped safely; inspect the authorized private configuration.',file=sys.stderr);sys.exit(1)
