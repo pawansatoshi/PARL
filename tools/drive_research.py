@@ -12,6 +12,8 @@ UPLOAD='https://www.googleapis.com/upload/drive/v3/files'
 TOKEN='https://oauth2.googleapis.com/token'
 SCOPE='https://www.googleapis.com/auth/drive.file'
 MARKER='parl_private_state_v1'
+INBOX_MARKER='parl_private_candidate_v1'
+MAX_INBOX=4*1024*1024
 ALLOWED={
  'puzzles.csv','phase2/bounds_final.csv','phase4/champion.csv','solver/verify.py',
  'autonomous/group.cpp','autonomous/generative.cpp','autonomous/worker.py',
@@ -69,6 +71,25 @@ class Drive:
   data=request(query(API+'/files/'+validate_id(meta['id']),alt='media'),headers=self.headers)
   if not meta.get('sha256Checksum') or sha(data)!=meta['sha256Checksum']:fail('state hash mismatch')
   return data
+ def inbox(self):
+  # Data-only mailbox, created by this same restricted app so drive.file can
+  # read it. It is NOT a state archive and may be updated by the owner.
+  result=self.api('/files',q=f"'{self.folder}' in parents and trashed = false and appProperties has {{ key='parl_candidate' and value='{INBOX_MARKER}' }}",fields='files('+FIELDS+'),nextPageToken',pageSize=2)
+  files=result.get('files',[])
+  if result.get('nextPageToken') or len(files)>1:fail('ambiguous private candidate mailbox')
+  if not files:
+   q=self.api('/about',fields='storageQuota').get('storageQuota',{})
+   if not q.get('limit') or int(q['limit'])-int(q.get('usage',q['limit']))<=10*1024*1024:fail('insufficient storage for mailbox')
+   data=b'{"schema":1,"candidates":{}}';boundary=uuid.uuid4().hex
+   meta={'name':'PARL_candidate_inbox.json','mimeType':'application/json','parents':[self.folder],'appProperties':{'parl_candidate':INBOX_MARKER}}
+   body=(f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'.encode()+json.dumps(meta).encode()+f'\r\n--{boundary}\r\nContent-Type: application/json\r\n\r\n'.encode()+data+f'\r\n--{boundary}--\r\n'.encode())
+   x=json.loads(request(query(UPLOAD,uploadType='multipart',fields='id'),'POST',body,{**self.headers,'Content-Type':'multipart/related; boundary='+boundary},8192))
+   files=[self.meta(x['id'])]
+  m=files[0]
+  if not private(m) or self.folder not in m.get('parents',[]) or m.get('mimeType')!='application/json' or m.get('appProperties',{}).get('parl_candidate')!=INBOX_MARKER:fail('candidate mailbox permission/type mismatch')
+  raw=request(query(API+'/files/'+validate_id(m['id']),alt='media'),headers=self.headers,limit=MAX_INBOX)
+  if sha(raw)!=m.get('sha256Checksum'):fail('candidate mailbox checksum mismatch')
+  return raw
  def upload(self,data):
   # Drive storage is not unbounded. Fail closed if a bounded quota is unavailable.
   q=self.api('/about',fields='storageQuota').get('storageQuota',{})
@@ -116,6 +137,50 @@ def verified(root):
    if k not in rows or rows[k]!=json.loads(p) or len(rows[k])!=score:fail('ledger and champion disagree')
   db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
  return m['score']
+def merge_proposals(root,raw):
+ # Never execute or extract anything from the mailbox. Input is JSON programs
+ # plus bounded provenance. Independently replay a complete merged CSV first.
+ if len(raw)>MAX_INBOX:fail('candidate packet too large')
+ packet=json.loads(raw)
+ if not isinstance(packet,dict) or set(packet)-{'schema','dataset_sha256','candidates','evidence'} or packet.get('schema')!=1:fail('invalid candidate packet')
+ candidates=packet.get('candidates')
+ if not isinstance(candidates,dict) or len(candidates)>1000:fail('invalid candidate list')
+ if not candidates:return False
+ digest=sha(raw);tag='private-proposal-'+digest
+ manifest_path=root/'autonomous/state/manifest.json';manifest=json.loads(manifest_path.read_text())
+ if packet.get('dataset_sha256')!=manifest['dataset_sha256']:fail('candidate dataset mismatch')
+ evidence=json.dumps(packet.get('evidence',{}),separators=(',',':'),sort_keys=True)
+ if len(evidence.encode())>65536:fail('candidate evidence too large')
+ with sqlite3.connect(ledger_path(root)) as db:
+  if db.execute('SELECT 1 FROM research_hypotheses WHERE id=?',(tag,)).fetchone():return False
+  rows={k:(json.loads(p),score,original) for k,p,score,original in db.execute('SELECT id,program,score,original FROM best')}
+  if set(candidates)-set(rows):fail('unknown candidate id')
+  accepted={}
+  for k,program in candidates.items():
+   if not isinstance(program,list) or len(program)>4096:fail('invalid candidate program')
+   if len(program)<rows[k][1]:accepted[k]=program
+  if accepted:
+   trial=root/'autonomous/state/proposal.tmp'
+   with trial.open('w',newline='') as f:
+    w=csv.writer(f);w.writerow(['id','program'])
+    for k,(old,_,_) in sorted(rows.items()):w.writerow([k,json.dumps(accepted.get(k,old),separators=(',',':'))])
+   expected=sum(len(accepted.get(k,v[0])) for k,v in rows.items())
+   if quiet([sys.executable,'solver/verify.py','puzzles.csv',str(trial)],root,20).strip()!=f'valid 1000 total {expected}':fail('candidate independent replay rejected')
+   with db:
+    for k,new in accepted.items():
+     old,prior,original=rows[k];assert len(new)<prior<=original
+     enc=lambda v:json.dumps(v,separators=(',',':'),sort_keys=True)
+     jid=db.execute('INSERT INTO jobs(day,arm,family,puzzle,inputhash,enginehash,status,charge,cpu,prior,candidate,saved) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(utc_day(),'private-proposal','external',k,sha(enc(old).encode()),digest,'done',0,0,prior,len(new),prior-len(new))).lastrowid
+     db.execute('INSERT INTO wins VALUES(?,?,?,?,?,?)',(k,jid,prior,len(new),enc(old),enc(new)))
+     db.execute('UPDATE best SET program=?,score=? WHERE id=?',(enc(new),len(new),k))
+    db.execute('INSERT INTO research_hypotheses VALUES(?,?,?)',(tag,'verified-private-proposal',evidence))
+   cp=root/'autonomous/state/champion.csv';os.replace(trial,cp)
+   manifest.update(score=expected,sha256=sha(cp.read_bytes()),reason='independently verified private proposal',completed=db.execute("SELECT count(*) FROM jobs WHERE status in ('done','error')").fetchone()[0],updated_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+   manifest_path.write_text(json.dumps(manifest,separators=(',',':'),sort_keys=True))
+  else:
+   with db:db.execute('INSERT INTO research_hypotheses VALUES(?,?,?)',(tag,'no-new-shorter-program',evidence))
+  db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+ return True
 def pack(root):
  b=io.BytesIO()
  with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
@@ -215,6 +280,12 @@ def run():
    store.upload(original)
    print('PASS: restricted offline authorization, owner-only state, quota, independent checkpoint validation and private read/write. No research executed.')
    return
+  raw=store.inbox()
+  if merge_proposals(root,raw):
+   after_proposal=verified(root)
+   if after_proposal>before:fail('proposal regression')
+   store.upload(pack(root));before=after_proposal
+   print('Private candidate packet independently checked and state preserved.')
   day=utc_day()
   batch,spent=admission(root,day)
   if not batch:

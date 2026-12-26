@@ -130,6 +130,7 @@ class BudgetTests(unittest.TestCase):
   original=bundle();calls=[]
   class LocalStore:
    def latest(self,require_marker):calls.append(('read',require_marker));return original
+   def inbox(self):return b'{"schema":1,"candidates":{}}'
    def upload(self,data):raise AssertionError('no write for denied admission')
   env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'schedule','PARL_ZERO_OVERAGE_VERIFIED':'1','PARL_DRIVE_CONFIG':'{}'}
   out=io.StringIO()
@@ -137,4 +138,14 @@ class BudgetTests(unittest.TestCase):
    d.run()
   self.assertEqual(calls,[('read',True)])
   self.assertIn('No research executed',out.getvalue())
+class ProposalTests(unittest.TestCase):
+ def test_empty_message_no_state_change(self):
+  with tempfile.TemporaryDirectory() as td:self.assertFalse(d.merge_proposals(pathlib.Path(td),b'{"schema":1,"candidates":{}}'))
+ def test_no_executable_input(self):
+  with tempfile.TemporaryDirectory() as td:
+   with self.assertRaises(RuntimeError):d.merge_proposals(pathlib.Path(td),b'{"schema":1,"candidates":{},"code":"anything"}')
+ def test_dataset_mismatch(self):
+  with tempfile.TemporaryDirectory() as td:
+   p=pathlib.Path(td);m=p/'autonomous/state/manifest.json';m.parent.mkdir(parents=True);m.write_text('{"dataset_sha256":"proper"}')
+   with self.assertRaises(RuntimeError):d.merge_proposals(p,b'{"schema":1,"dataset_sha256":"wrong","candidates":{"p":[]}}')
 if __name__=='__main__':unittest.main()
