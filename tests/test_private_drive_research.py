@@ -33,4 +33,53 @@ class Tests(unittest.TestCase):
   from unittest.mock import patch
   with patch.object(d,'request',side_effect=AssertionError('network forbidden')):
    with self.assertRaises(RuntimeError):d.Drive({'scopes':['https://www.googleapis.com/auth/drive']})
+class AuthorizationTests(unittest.TestCase):
+ def test_manual_preflight_exactly_one_private_copy_no_engine(self):
+  from unittest.mock import patch
+  original=bundle();calls=[]
+  class LocalStore:
+   def latest(self,require_marker):calls.append(('read',require_marker));return original
+   def upload(self,data):calls.append(('write',data==original))
+  env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','PARL_PREFLIGHT_ONLY':'1','PARL_DRIVE_CONFIG':'{}'}
+  with patch.dict(os.environ,env,clear=True),patch.object(d,'Drive',return_value=LocalStore()),patch.object(d,'verified',return_value=100),patch.object(d,'quiet',side_effect=AssertionError('no solver execution')):
+   d.run()
+  self.assertEqual(calls,[('read',False),('write',True)])
+ def test_scheduled_preflight_cannot_override_budget(self):
+  from unittest.mock import patch
+  env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'schedule','PARL_PREFLIGHT_ONLY':'1','PARL_DRIVE_CONFIG':'{}'}
+  with patch.dict(os.environ,env,clear=True),patch.object(d,'Drive',side_effect=AssertionError('no network')):
+   with self.assertRaises(RuntimeError):d.run()
+ def test_starting_research_requires_private_marker(self):
+  from unittest.mock import patch
+  o=object.__new__(d.Drive);o.folder='abcdefghij';o.bootstrap='klmnopqrst';o.api=lambda *a,**kw:{'files':[]}
+  with patch.object(o,'meta',side_effect=AssertionError('do not fall back to unverified bootstrap')):
+   with self.assertRaises(RuntimeError):o.latest(require_marker=True)
+ def test_token_response_scope_is_mandatory(self):
+  from unittest.mock import patch
+  cfg=dict(scopes=[d.SCOPE],folder_id='abcdefghij',bootstrap_file_id='klmnopqrst',bootstrap_sha256='a'*64,client_id='x',client_secret='x',refresh_token='x')
+  with patch.object(d,'request',return_value=b'{"access_token":"dummy"}'):
+   with self.assertRaises(RuntimeError):d.Drive(cfg)
+ def test_setup_restricted_scope_and_config_permissions(self):
+  import sys,contextlib,stat
+  from unittest.mock import patch
+  hpath=P.parent/'parl_oauth_setup.py';sp=importlib.util.spec_from_file_location('oauth_setup',hpath);h=importlib.util.module_from_spec(sp);sp.loader.exec_module(h)
+  with self.assertRaises(h.SafeError):h.validate_token({'access_token':'dummy','scope':'https://www.googleapis.com/auth/drive'})
+  with self.assertRaises(h.SafeError):h.validate_token({'access_token':'dummy'})
+  class LocalDrive:
+   def __init__(self,token):self.token=token
+   def quota(self,n):return 'owner@example.invalid'
+   def folder(self):return 'abcdefghij'
+   def bootstrap(self,f,raw):self.raw=raw;return 'klmnopqrst'
+   def check(self,*a):return b'synthetic'
+  with tempfile.TemporaryDirectory() as td:
+   td=pathlib.Path(td);client=td/'web.json';client.write_text(json.dumps({'web':{'client_id':'dummy.apps.googleusercontent.com','client_secret':'secret-synthetic'}}))
+   archive=td/'bootstrap.zip';archive.write_bytes(bundle());config=td/'private'/'config.json'
+   args=['helper','--credentials',str(client),'--bootstrap',str(archive),'--expected-sha256',h.sha(archive.read_bytes()),'--output',str(config)]
+   out=io.StringIO()
+   with patch.object(sys,'argv',args),patch.object(sys.stdin,'isatty',return_value=True),patch.object(h.getpass,'getpass',return_value='refresh-synthetic'),patch.object(h,'refresh',return_value='access-synthetic'),patch.object(h,'Drive',LocalDrive),patch('builtins.input',return_value='YES'),contextlib.redirect_stdout(out):
+    h.main()
+   self.assertEqual(stat.S_IMODE(config.stat().st_mode),0o600);v=json.loads(config.read_text())
+   self.assertEqual(set(v['scopes']),{h.SCOPE});self.assertEqual(v['bootstrap_sha256'],h.sha(archive.read_bytes()))
+   self.assertNotIn('refresh-synthetic',out.getvalue());self.assertNotIn('secret-synthetic',out.getvalue())
+   with self.assertRaises(h.SafeError):h.save(config,v)
 if __name__=='__main__':unittest.main()

@@ -51,17 +51,18 @@ class Drive:
   if not re.fullmatch(r'[0-9a-f]{64}',self.bootstrap_hash):fail('missing bootstrap hash')
   body=urllib.parse.urlencode(dict(client_id=cfg['client_id'],client_secret=cfg['client_secret'],refresh_token=cfg['refresh_token'],grant_type='refresh_token')).encode()
   response=json.loads(request(TOKEN,'POST',body,{'Content-Type':'application/x-www-form-urlencoded'},limit=8192))
-  if response.get('scope') and set(response['scope'].split())!={SCOPE}:fail('unexpected OAuth scope')
+  if set(response.get('scope','').split())!={SCOPE}:fail('unexpected or unverified OAuth scope')
   self.headers={'Authorization':'Bearer '+response['access_token']}
   folder=self.meta(self.folder)
   if not private(folder) or folder.get('mimeType')!='application/vnd.google-apps.folder':fail('folder is not owner-only')
  def api(self,path,**params):return json.loads(request(query(API+path,**params),headers=self.headers))
  def meta(self,fid):return self.api('/files/'+validate_id(fid),fields=FIELDS)
- def latest(self):
+ def latest(self,require_marker=False):
   r=self.api('/files',q=f"'{self.folder}' in parents and trashed = false and appProperties has {{ key='parl_state' and value='{MARKER}' }}",fields='files('+FIELDS+'),nextPageToken',pageSize=1,orderBy='createdTime desc')
   if r.get('files'):
    meta=r['files'][0]
   else:
+   if require_marker:fail('manual authorization preflight required')
    meta=self.meta(self.bootstrap)
    if meta.get('sha256Checksum')!=self.bootstrap_hash:fail('bootstrap hash mismatch')
   if not private(meta) or self.folder not in meta.get('parents',[]) or meta.get('mimeType')!='application/zip':fail('state is not an owner-only private zip')
@@ -80,6 +81,8 @@ class Drive:
   result=json.loads(request(query(UPLOAD,uploadType='multipart',fields='id'),'POST',body,hdr,8192))
   m=self.meta(result['id'])
   if not private(m) or self.folder not in m.get('parents',[]) or m.get('sha256Checksum')!=sha(data):fail('uploaded state verification failed')
+  readback=request(query(API+'/files/'+validate_id(m['id']),alt='media'),headers=self.headers)
+  if sha(readback)!=sha(data):fail('uploaded state content mismatch')
 def unpack(data,root):
  if len(data)>MAX_ZIP:fail('zip too large')
  with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -122,7 +125,8 @@ def pack(root):
  return b.getvalue()
 def run():
  if os.environ.get('GITHUB_REPOSITORY')!='pawansatoshi/PARL' or os.environ.get('GITHUB_REF')!='refs/heads/main':fail('disallowed repository/ref')
- if os.environ.get('PARL_ZERO_OVERAGE_VERIFIED')!='1':fail('zero-overage authorization absent')
+ preflight=os.environ.get('PARL_PREFLIGHT_ONLY')=='1' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
+ if not preflight and os.environ.get('PARL_ZERO_OVERAGE_VERIFIED')!='1':fail('zero-overage authorization absent')
  if os.environ.get('RUNNER_DEBUG')=='1':fail('debug logging is not permitted')
  from datetime import datetime,timezone
  if datetime.now(timezone.utc)>=datetime(2027,1,28,23,59,tzinfo=timezone.utc):fail('competition deadline')
@@ -131,8 +135,13 @@ def run():
  # Do not expose the credential to subprocesses even if malicious environment output occurs.
  del os.environ['PARL_DRIVE_CONFIG']
  with tempfile.TemporaryDirectory(prefix='parl-private-') as p:
-  root=pathlib.Path(p);unpack(store.latest(),root)
+  root=pathlib.Path(p);original=store.latest(require_marker=not preflight);unpack(original,root)
   before=verified(root)
+  if preflight:
+   # Manual-only authorization check: no solver compilation or research.
+   store.upload(original)
+   print('PASS: restricted offline authorization, owner-only state, quota, independent checkpoint validation and private read/write. No research executed.')
+   return
   with (root/'autonomous/state/champion.csv').open(newline='') as f:before_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
   for stem in ('group','generative'):
    quiet(['g++','-O3','-std=c++17','autonomous/'+stem+'.cpp','-o','autonomous/'+stem],root,35)

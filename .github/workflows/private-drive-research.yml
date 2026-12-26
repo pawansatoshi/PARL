@@ -1,11 +1,19 @@
 name: PARL private Drive research
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Authorization check or bounded research
+        type: choice
+        options: [preflight, research]
+        default: preflight
+        required: true
   push:
     branches: [main]
     paths:
       - .github/workflows/private-drive-research.yml
       - tools/drive_research.py
+      - tools/parl_oauth_setup.py
       - tests/test_private_drive_research.py
   schedule:
     - cron: '17 */6 25-31 12 *'
@@ -28,8 +36,9 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_private_drive_research.py -q
   bounded-research:
     # Only standard free public-repository runners; owner must verify zero-overage
-    # budget and set the variable before any runner can start.
-    if: github.event_name != 'push' && github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.PARL_ZERO_OVERAGE_VERIFIED == '1'
+    # budget and set the variable before scheduled/research computation starts.
+    # Manual preflight only verifies the owner-only archive and private I/O.
+    if: github.event_name != 'push' && github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight') || (vars.PARL_ZERO_OVERAGE_VERIFIED == '1' && (github.event_name == 'schedule' || inputs.mode == 'research')))
     environment: parl-research
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -43,6 +52,7 @@ jobs:
         env:
           PARL_DRIVE_CONFIG: ${{ secrets.PARL_DRIVE_CONFIG }}
           PARL_ZERO_OVERAGE_VERIFIED: ${{ vars.PARL_ZERO_OVERAGE_VERIFIED }}
+          PARL_PREFLIGHT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight' && '1' || '0' }}
         run: |
           ulimit -c 0
           umask 077
