@@ -1,0 +1,14 @@
+{
+ "name":"parl-v16",
+ "main":"worker.mjs",
+ "compatibility_date":"2026-01-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "observability":{"enabled":false},
+ "triggers":{"crons":["15 0 29-31 12 *","15 0 1-28 1 *"]},
+ "d1_databases":[{"binding":"DB","database_name":"parl-v16-slots","database_id":"REPLACE_WITH_D1_ID"}],
+ "queues":{
+   "producers":[{"binding":"JOBS","queue":"parl-v16-jobs"}],
+   "consumers":[{"queue":"parl-v16-jobs","max_batch_size":1,"max_retries":3}]
+ }
+}

@@ -1,0 +1,34 @@
+name: PARL V16 private engine
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 0 29-31 12 *'
+    - cron: '47 0 1-28 1 *'
+permissions:
+  contents: read
+concurrency:
+  group: parl-private-drive-research
+  cancel-in-progress: false
+jobs:
+  private:
+    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || (vars.PARL_ZERO_OVERAGE_VERIFIED == '1' && vars.PARL_V16_ENABLED == '1'))
+    runs-on: ubuntu-24.04
+    environment: parl-research
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/drive_research.py
+            /tools/v16.py
+      - name: Validate or execute bounded private research
+        env:
+          PARL_DRIVE_CONFIG: ${{ secrets.PARL_DRIVE_CONFIG }}
+          PARL_ZERO_OVERAGE_VERIFIED: ${{ vars.PARL_ZERO_OVERAGE_VERIFIED }}
+          V16_HOST: ${{ vars.PARL_V16_HOST }}
+        run: |
+          ulimit -c 0
+          umask 077
+          python3 -I tools/v16.py
