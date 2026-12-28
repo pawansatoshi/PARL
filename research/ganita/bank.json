@@ -1,0 +1,716 @@
+{
+  "sources": [
+    {
+      "id": "A1",
+      "title": "आर्यभटीय · Āryabhaṭīya",
+      "kind": "Sanskrit",
+      "note": "GRETIL • गणितपाद में AB_2.32 खोजें",
+      "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_AryabhaTa-AryabhaTIya.htm"
+    },
+    {
+      "id": "A2",
+      "title": "आर्यभटीय · दूसरा प्रस्तुतीकरण",
+      "kind": "Sanskrit",
+      "note": "GRETIL • उसी ग्रंथ का पाठ",
+      "url": "https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/8_jyot/aryabhcu.htm"
+    },
+    {
+      "id": "A3",
+      "title": "The Aryabhatiya of Aryabhata",
+      "kind": "Translation",
+      "note": "W. E. Clark, Chicago 1930 • अंग्रेज़ी अनुवाद",
+      "url": "https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930"
+    },
+    {
+      "id": "A4",
+      "title": "आर्यभट प्रथम · Aryabhata I",
+      "kind": "History",
+      "note": "MacTutor • 499 ई. के ग्रंथ और लुप्त कृतियों का परिचय",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/"
+    },
+    {
+      "id": "A5",
+      "title": "आर्यभटीयभाष्य · भास्कर प्रथम",
+      "kind": "Commentary guide",
+      "note": "MacTutor • भास्कर प्रथम और द्वितीय अलग लेखक हैं",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bhaskara_I/"
+    },
+    {
+      "id": "A6",
+      "title": "Aryabhata and his commentators",
+      "kind": "Study",
+      "note": "St Andrews • टीका परंपरा",
+      "url": "https://mathshistory.st-andrews.ac.uk/Projects/Pearce/chapter-10/"
+    },
+    {
+      "id": "A7",
+      "title": "कुट्टक · Diophantine equations",
+      "kind": "Study",
+      "note": "A. K. Dutta • आर्यभट से भास्कर द्वितीय तक",
+      "url": "https://sanskrit.uohyd.ac.in/faculty/amba/PUBLICATIONS/Lectures/IIT-Ropar/Material/Diophantine/Diophantine%20Equations%20-%20AK%20Dutta.pdf"
+    },
+    {
+      "id": "B1",
+      "title": "ब्राह्मस्फुटसिद्धान्त · Brāhmasphuṭasiddhānta",
+      "kind": "Sanskrit",
+      "note": "TITUS • 1902 संस्करण पर आधारित। अध्याय 12, 18, 19, 20 और 21 का अंश",
+      "url": "https://titus.fkidg1.uni-frankfurt.de/texte/etcs/ind/aind/klskt/mathemat/brsphsd/brspht.htm"
+    },
+    {
+      "id": "B2",
+      "title": "ब्राह्मस्फुटसिद्धान्त · BSS",
+      "kind": "Sanskrit",
+      "note": "GRETIL • BSS_12.21 और BSS_18.30 देखें। Cb. संख्याएँ अलग हो सकती हैं",
+      "url": "https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/8_jyot/brsphutu.htm"
+    },
+    {
+      "id": "B3",
+      "title": "Algebra, with Arithmetic and Mensuration",
+      "kind": "Translation",
+      "note": "H. T. Colebrooke, 1817 • ब्रह्मगुप्त के गणितीय अध्याय, लीलावती और बीजगणित का अंग्रेज़ी अनुवाद। बड़ा स्कैन",
+      "url": "https://commons.wikimedia.org/wiki/File%3AAlgebra%2C_with_Arithmetic_and_Mensuration_%28IA_10053382bsb%29.pdf"
+    },
+    {
+      "id": "B4",
+      "title": "खण्डखाद्यक · Khaṇḍakhādyaka",
+      "kind": "Partial OCR",
+      "note": "Pramāṇa • खगोलीय गणना। पाठ स्कैन से मिलाएँ",
+      "url": "https://indike.org/pramana/in.astro.siddhanta.karana.pracina.khandakhadyaka"
+    },
+    {
+      "id": "B5",
+      "title": "Brahmagupta · ब्रह्मगुप्त",
+      "kind": "History",
+      "note": "MacTutor • 628 और 665 ई. की कृतियाँ",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+    },
+    {
+      "id": "B6",
+      "title": "पृथूदकस्वामी",
+      "kind": "Commentary guide",
+      "note": "MacTutor • कुट्टक और बीजगणित की व्याख्या",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Prthudakasvami/"
+    },
+    {
+      "id": "B7",
+      "title": "Brahmasiddhānta",
+      "kind": "Study",
+      "note": "National Mission for Manuscripts • पांडुलिपि और संस्करण संदर्भ",
+      "url": "https://www.namami.gov.in/sites/default/files/Prakshika/Prakashika-44%20Brahmsiddhant-Final.pdf#page=30"
+    },
+    {
+      "id": "L1",
+      "title": "लीलावती · Līlāvatī",
+      "kind": "Sanskrit",
+      "note": "GRETIL • Lil_ संकेत से सूत्र और उदाहरण खोजें",
+      "url": "https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/8_jyot/lilavatu.htm"
+    },
+    {
+      "id": "L2",
+      "title": "लीलावती · देवनागरी",
+      "kind": "Sanskrit",
+      "note": "विकिस्रोत • 1938 संस्करण। पाठ की तुलना L1 से करें",
+      "url": "https://sa.wikisource.org/wiki/लीलावती"
+    },
+    {
+      "id": "L3",
+      "title": "सिद्धान्तशिरोमणि · Siddhāntaśiromaṇi",
+      "kind": "Text portal",
+      "note": "Pramāṇa • मूल पाठ व टीका का प्रवेश। उपलब्ध अंश जाँचें",
+      "url": "https://indike.org/pramana/in.astro.siddhanta.early.siddhantasiromani"
+    },
+    {
+      "id": "L4",
+      "title": "भास्कराचार्य · Bhaskara II",
+      "kind": "History",
+      "note": "MacTutor • लीलावती, बीजगणित, करणकुतूहल का संदर्भ",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bhaskara_II/"
+    },
+    {
+      "id": "L5",
+      "title": "Bhaskaracharya II",
+      "kind": "Study",
+      "note": "St Andrews • अंकगणित और बीजगणित",
+      "url": "https://mathshistory.st-andrews.ac.uk/Projects/Pearce/chapter-13/"
+    },
+    {
+      "id": "L6",
+      "title": "Bhaskara II · परिचय",
+      "kind": "Study",
+      "note": "Heinz Klaus Strick • अंग्रेज़ी लेख",
+      "url": "https://mathshistory.st-andrews.ac.uk/Strick/bhaskara.pdf"
+    },
+    {
+      "id": "L7",
+      "title": "चक्रवाल · Pell equations",
+      "kind": "Study",
+      "note": "St Andrews • पूर्णांक समीकरण। B3 से मिलाएँ",
+      "url": "https://mathshistory.st-andrews.ac.uk/Projects/Pearce/chapter-14/"
+    },
+    {
+      "id": "N1",
+      "title": "Vedic Mathematics · Bharati Krishna Tirthaji",
+      "kind": "Catalogue",
+      "note": "1965 का प्रकाशन। निखिलम् इसमें चर्चित विधि है",
+      "url": "https://openlibrary.org/books/OL19668821M/Vedic_mathematics"
+    },
+    {
+      "id": "N2",
+      "title": "वैदिक गणित · VAC-12",
+      "kind": "University module",
+      "note": "Uttarakhand Open University • Nikhilam और Near Base खोजें",
+      "url": "https://uou.ac.in/sites/default/files/slm/VAC-12.pdf#page=105"
+    },
+    {
+      "id": "N3",
+      "title": "Vedic Mathematics manual",
+      "kind": "Teaching",
+      "note": "VedicMaths.org • अभ्यास के लिए",
+      "url": "https://www.vedicmaths.org/images/PDFs/Free_Books/VMManual1.pdf#page=169"
+    },
+    {
+      "id": "N4",
+      "title": "Diploma in Vedic Ganit",
+      "kind": "Syllabus",
+      "note": "Central Sanskrit University • संदर्भ पुस्तक सूची",
+      "url": "https://www.sanskrit.ac.in/syllabus/pdf/Certificate_Diploma_and_PG_Diploma/Diploma_in_Vedic_Ganit.pdf"
+    },
+    {
+      "id": "N5",
+      "title": "Publication history",
+      "kind": "History",
+      "note": "VedicMaths.org • मरणोपरांत प्रकाशन का संदर्भ। उत्पत्ति अलग प्रश्न है",
+      "url": "https://vedicmaths.org/introduction/history"
+    },
+    {
+      "id": "N6",
+      "title": "Vedic Mathematics · edition",
+      "kind": "Catalogue",
+      "note": "ISBN 978-81-208-0164-6 • पुस्तक की पहचान",
+      "url": "https://www.vedicmaths.org/shop/books/vedic-mathematics"
+    },
+    {
+      "id": "M1",
+      "title": "egg · Fast and Extensible Equality Saturation",
+      "kind": "Modern research",
+      "note": "Willsey et al. • e-graph में अनेक समतुल्य रूप",
+      "url": "https://cnandi.com/docs/popl21-cr.pdf"
+    },
+    {
+      "id": "M2",
+      "title": "Generalizations of the Sethi–Ullman algorithm",
+      "kind": "Modern research",
+      "note": "Appel & Supowit • expression trees और registers",
+      "url": "https://www.cs.princeton.edu/~appel/papers/sun.pdf"
+    },
+    {
+      "id": "M3",
+      "title": "Register allocation",
+      "kind": "Modern teaching",
+      "note": "Wisconsin CS701 • register reuse",
+      "url": "https://pages.cs.wisc.edu/~horwitz/CS701-NOTES/5.REGISTER-ALLOCATION.html"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "A01",
+      "source": "A1",
+      "locator": "AB_2.2",
+      "topic": "स्थानमान · decimal",
+      "formula": "next = 10x",
+      "condition": "दशमलव में एक स्थान बाएँ",
+      "example": "10*37=370",
+      "value": "370"
+    },
+    {
+      "id": "A02",
+      "source": "A1",
+      "locator": "AB_2.3",
+      "topic": "वर्ग · square",
+      "formula": "x² = x·x",
+      "condition": "एक ही operand दो बार",
+      "example": "19*19=361",
+      "value": "361"
+    },
+    {
+      "id": "A03",
+      "source": "A1",
+      "locator": "AB_2.3",
+      "topic": "घन · cube",
+      "formula": "x³ = x²·x",
+      "condition": "वर्ग दोबारा इस्तेमाल करें",
+      "example": "7**2*7=343",
+      "value": "343"
+    },
+    {
+      "id": "A04",
+      "source": "A1",
+      "locator": "AB_2.4–5",
+      "topic": "मूल की जाँच · roots",
+      "formula": "r² = n or r³ = n",
+      "condition": "पूर्णांक मूल का प्रमाण, मूल निकालने का एकल आदेश नहीं",
+      "example": "13**3=2197",
+      "value": "2197"
+    },
+    {
+      "id": "A05",
+      "source": "A1",
+      "locator": "AB_2.6",
+      "topic": "त्रिभुज · triangle",
+      "formula": "2A = bh",
+      "condition": "h लम्बवत ऊँचाई",
+      "example": "9*8/2=36",
+      "value": "36"
+    },
+    {
+      "id": "A06",
+      "source": "A1",
+      "locator": "AB_2.8",
+      "topic": "समलम्ब · trapezium",
+      "formula": "2A = (a+b)h",
+      "condition": "समानान्तर भुजाएँ a,b",
+      "example": "14*(5+9)/2=98",
+      "value": "98"
+    },
+    {
+      "id": "A07",
+      "source": "A1",
+      "locator": "AB_2.10",
+      "topic": "परिधि · pi approximation",
+      "formula": "π ≈ 62832/20000",
+      "condition": "सन्निकटन। उदाहरण अनुपात की जाँच है",
+      "example": "62832/20000=3927/1250",
+      "value": "3927/1250"
+    },
+    {
+      "id": "A08",
+      "source": "A1",
+      "locator": "AB_2.17",
+      "topic": "समकोण · right triangle",
+      "formula": "a²+b²=c²",
+      "condition": "c कर्ण",
+      "example": "8**2+15**2=17**2",
+      "value": "289"
+    },
+    {
+      "id": "A09",
+      "source": "A1",
+      "locator": "AB_2.19",
+      "topic": "समांतर श्रेणी · progression",
+      "formula": "2S=n(2a+(n−1)d)",
+      "condition": "n पद, आरम्भ a, अन्तर d",
+      "example": "5*(2*3+4*2)/2=35",
+      "value": "35"
+    },
+    {
+      "id": "A10",
+      "source": "A1",
+      "locator": "AB_2.19 special case",
+      "topic": "त्रिकोण संख्या · triangular",
+      "formula": "T=n(n+1)/2",
+      "condition": "n धनात्मक",
+      "example": "20*21/2=210",
+      "value": "210"
+    },
+    {
+      "id": "A11",
+      "source": "A1",
+      "locator": "AB_2.21",
+      "topic": "क्रमिक योग · tetrahedral",
+      "formula": "n(n+1)(n+2)/6",
+      "condition": "पहली n त्रिकोण संख्याओं का योग",
+      "example": "5*6*7/6=35",
+      "value": "35"
+    },
+    {
+      "id": "A12",
+      "source": "A1",
+      "locator": "AB_2.22",
+      "topic": "वर्ग योग · squares",
+      "formula": "n(n+1)(2n+1)/6",
+      "condition": "पहले n धन पूर्णांक",
+      "example": "5*6*11/6=55",
+      "value": "55"
+    },
+    {
+      "id": "A13",
+      "source": "A1",
+      "locator": "AB_2.22",
+      "topic": "घन योग · cubes",
+      "formula": "[n(n+1)/2]²",
+      "condition": "पहले n धन पूर्णांक",
+      "example": "(5*6/2)**2=225",
+      "value": "225"
+    },
+    {
+      "id": "A14",
+      "source": "A1",
+      "locator": "AB_2.23",
+      "topic": "गुणनफल · polarization",
+      "formula": "2ab=(a+b)²−a²−b²",
+      "condition": "बीच के वर्ग सीमा में हों",
+      "example": "12**2-5**2-7**2=2*5*7",
+      "value": "70"
+    },
+    {
+      "id": "A15",
+      "source": "A1",
+      "locator": "AB_2.24",
+      "topic": "अन्तर और गुणनफल",
+      "formula": "s²=d²+4p",
+      "condition": "d=a−b, p=ab, s=a+b",
+      "example": "3**2+4*40=13**2",
+      "value": "169"
+    },
+    {
+      "id": "A16",
+      "source": "A1",
+      "locator": "AB_2.26",
+      "topic": "त्रैराशिक · proportion",
+      "formula": "x=bc/a",
+      "condition": "a शून्य न हो",
+      "example": "7*12/3=28",
+      "value": "28"
+    },
+    {
+      "id": "A17",
+      "source": "A1",
+      "locator": "AB_2.28",
+      "topic": "विलोम · inversion",
+      "formula": "y=ax+b ⇒ x=(y−b)/a",
+      "condition": "a गैरशून्य, कैलकुलेटर में पूरा भाग",
+      "example": "(83-3)/8=10",
+      "value": "10"
+    },
+    {
+      "id": "A18",
+      "source": "A1",
+      "locator": "AB_2.31",
+      "topic": "सापेक्ष गति · motion",
+      "formula": "t=d/(u+v)",
+      "condition": "एक दूसरे की ओर स्थिर चाल",
+      "example": "120/(7+5)=10",
+      "value": "10"
+    },
+    {
+      "id": "A19",
+      "source": "A1",
+      "locator": "AB_2.32–33",
+      "topic": "कुट्टक · kuttaka",
+      "formula": "N=am+r=bn+s",
+      "condition": "दोनों शेष अपने भाजक से छोटे",
+      "example": "7*5+3=9*4+2",
+      "value": "38"
+    },
+    {
+      "id": "A20",
+      "source": "A7",
+      "locator": "Modern formulation",
+      "topic": "कुट्टक · consistency",
+      "formula": "am−bn=s−r",
+      "condition": "gcd(a,b) को s−r विभाजित करना होगा",
+      "example": "7*5-9*4=2-3",
+      "value": "-1"
+    },
+    {
+      "id": "B01",
+      "source": "B2",
+      "locator": "BSS_12 opening",
+      "topic": "भिन्न योग · fractions",
+      "formula": "a/b+c/d=(ad+bc)/(bd)",
+      "condition": "b,d गैरशून्य",
+      "example": "2/3+3/4=17/12",
+      "value": "17/12"
+    },
+    {
+      "id": "B02",
+      "source": "B2",
+      "locator": "BSS_12.4",
+      "topic": "भिन्न भाग · reciprocal",
+      "formula": "(a/b)/(c/d)=ad/(bc)",
+      "condition": "b,c,d गैरशून्य",
+      "example": "(3/5)/(2/7)=21/10",
+      "value": "21/10"
+    },
+    {
+      "id": "B03",
+      "source": "B2",
+      "locator": "BSS_12.5",
+      "topic": "भिन्न वर्ग · square",
+      "formula": "(a/b)²=a²/b²",
+      "condition": "b गैरशून्य",
+      "example": "(4/7)**2=16/49",
+      "value": "16/49"
+    },
+    {
+      "id": "B04",
+      "source": "B2",
+      "locator": "BSS_12.21",
+      "topic": "चक्रीय चतुर्भुज · cyclic",
+      "formula": "K²=(s−a)(s−b)(s−c)(s−d)",
+      "condition": "s अर्धपरिमाप, चारों बिंदु एक वृत्त पर। उदाहरण आयत",
+      "example": "(7-3)*(7-4)*(7-3)*(7-4)=12**2",
+      "value": "144"
+    },
+    {
+      "id": "B05",
+      "source": "B2",
+      "locator": "BSS_12.21 limiting case",
+      "topic": "त्रिभुज · Heron",
+      "formula": "K²=s(s−a)(s−b)(s−c)",
+      "condition": "s अर्धपरिमाप, त्रिभुज असमता",
+      "example": "6*(6-3)*(6-4)*(6-5)=6**2",
+      "value": "36"
+    },
+    {
+      "id": "B06",
+      "source": "B2",
+      "locator": "BSS_18.30",
+      "topic": "शून्य · additive identity",
+      "formula": "a+0=a",
+      "condition": "कागज़ी गणना, PARL में शून्य लिखना अवैध",
+      "example": "17+0=17",
+      "value": "17"
+    },
+    {
+      "id": "B07",
+      "source": "B2",
+      "locator": "BSS_18.30 ff.",
+      "topic": "धन और ऋण · signed sum",
+      "formula": "a+(−b)=a−b",
+      "condition": "PARL में धनात्मक परिणाम रखें",
+      "example": "17+(-5)=12",
+      "value": "12"
+    },
+    {
+      "id": "B08",
+      "source": "B3",
+      "locator": "Algebra · composition",
+      "topic": "भावना · composition",
+      "formula": "(a²−Nb²)(c²−Nd²)=(ac+Nbd)²−N(ad+bc)²",
+      "condition": "N समान। केवल पूर्णांक पहचान",
+      "example": "(3**2-2*2**2)*(3**2-2*2**2)=17**2-2*12**2",
+      "value": "1"
+    },
+    {
+      "id": "B09",
+      "source": "B3",
+      "locator": "Composition specialization",
+      "topic": "दो वर्गों का योग",
+      "formula": " (a²+b²)(c²+d²)=(ac−bd)²+(ad+bc)²",
+      "condition": "आधुनिक विशेष रूप",
+      "example": "(1+4)*(9+16)=(3-8)**2+(4+6)**2",
+      "value": "125"
+    },
+    {
+      "id": "B10",
+      "source": "B3",
+      "locator": "Algebra · quadratic",
+      "topic": "द्विघात · completion",
+      "formula": "ax²+bx=c ⇒ (2ax+b)²=b²+4ac",
+      "condition": "a गैरशून्य, उदाहरण x=3",
+      "example": "(2*2*3+1)**2=1+4*2*21",
+      "value": "169"
+    },
+    {
+      "id": "L01",
+      "source": "L1",
+      "locator": "Lil_12",
+      "topic": "स्थानानुसार जोड़ · place value",
+      "formula": "10a+b+10c+d=10(a+c)+b+d",
+      "condition": "दशमलव अंक",
+      "example": "35+47=10*(3+4)+5+7",
+      "value": "82"
+    },
+    {
+      "id": "L02",
+      "source": "L1",
+      "locator": "Lil_14–17",
+      "topic": "खण्ड गुणन · split",
+      "formula": "a(b+c)=ab+ac",
+      "condition": "गुणक को बाँटें",
+      "example": "135*12=135*10+135*2",
+      "value": "1620"
+    },
+    {
+      "id": "L03",
+      "source": "L1",
+      "locator": "Lil_14–17",
+      "topic": "गुणन · factors",
+      "formula": "a(bc)=(ab)c",
+      "condition": "बीच की संख्या सीमा में हो",
+      "example": "135*12=135*3*4",
+      "value": "1620"
+    },
+    {
+      "id": "L04",
+      "source": "L1",
+      "locator": "Lil_19–21",
+      "topic": "योग वर्ग · expansion",
+      "formula": "(a+b)²=a²+2ab+b²",
+      "condition": "पूर्णांक",
+      "example": "14**2=10**2+2*10*4+4**2",
+      "value": "196"
+    },
+    {
+      "id": "L05",
+      "source": "L1",
+      "locator": "Lil_19–21",
+      "topic": "वर्ग की युक्ति · square",
+      "formula": "x²=(x−r)(x+r)+r²",
+      "condition": "कैलकुलेटर में x>r",
+      "example": "297**2=294*300+3**2",
+      "value": "88209"
+    },
+    {
+      "id": "L06",
+      "source": "L1",
+      "locator": "Lil_24–27",
+      "topic": "घन विस्तार · expansion",
+      "formula": "(a+b)³=a³+3a²b+3ab²+b³",
+      "condition": "पूर्णांक",
+      "example": "13**3=1000+900+270+27",
+      "value": "2197"
+    },
+    {
+      "id": "L07",
+      "source": "L1",
+      "locator": "Lil_28 ff.",
+      "topic": "घनमूल जाँच · cube root",
+      "formula": "r³=n",
+      "condition": "पूर्ण घन का प्रमाण",
+      "example": "27**3=19683",
+      "value": "19683"
+    },
+    {
+      "id": "L08",
+      "source": "L7",
+      "locator": "Modern cyclic check",
+      "topic": "चक्रवाल · invariant",
+      "formula": "x²−Ny²=k",
+      "condition": "नमूना समाधान की जाँच, पूरी विधि नहीं",
+      "example": "8**2-7*3**2=1",
+      "value": "1"
+    },
+    {
+      "id": "L09",
+      "source": "L5",
+      "locator": "Arithmetic · modern notation",
+      "topic": "गुणोत्तर योग · geometric",
+      "formula": "(r−1)S=a(rⁿ−1)",
+      "condition": "r≠1, n धनात्मक",
+      "example": "3*(2**5-1)/(2-1)=93",
+      "value": "93"
+    },
+    {
+      "id": "L10",
+      "source": "L5",
+      "locator": "Arithmetic · modern notation",
+      "topic": "संचय · choices",
+      "formula": "C(n,2)=n(n−1)/2",
+      "condition": "अलग वस्तुओं की अनियोजित जोड़ी, n≥2",
+      "example": "12*11/2=66",
+      "value": "66"
+    },
+    {
+      "id": "N01",
+      "source": "N2",
+      "locator": "Nikhilam",
+      "topic": "पूरक · complement",
+      "formula": "c=B−x",
+      "condition": "0<x<B",
+      "example": "1000-457=543",
+      "value": "543"
+    },
+    {
+      "id": "N02",
+      "source": "N2",
+      "locator": "Near base",
+      "topic": "आधार से नीचे · below",
+      "formula": "(B−u)(B−v)=B(B−u−v)+uv",
+      "condition": "धनात्मक intermediate के लिए B>u+v",
+      "example": "98*97=100*(100-2-3)+2*3",
+      "value": "9506"
+    },
+    {
+      "id": "N03",
+      "source": "N2",
+      "locator": "Near base",
+      "topic": "आधार से ऊपर · above",
+      "formula": "(B+u)(B+v)=B(B+u+v)+uv",
+      "condition": "B,u,v धनात्मक",
+      "example": "104*106=100*110+4*6",
+      "value": "11024"
+    },
+    {
+      "id": "N04",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "मिश्रित · mixed",
+      "formula": "(B+u)(B−v)=B(B+u−v)−uv",
+      "condition": "v<B, घटाव सही क्रम में",
+      "example": "103*98=100*101-6",
+      "value": "10094"
+    },
+    {
+      "id": "N05",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "सममित · symmetric",
+      "formula": "(B−u)(B+u)=B²−u²",
+      "condition": "B>u",
+      "example": "97*103=100**2-3**2",
+      "value": "9991"
+    },
+    {
+      "id": "N06",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "निकट वर्ग · square",
+      "formula": "(B−u)²=B(B−2u)+u²",
+      "condition": "धनात्मक intermediate के लिए B>2u",
+      "example": "97**2=100*94+9",
+      "value": "9409"
+    },
+    {
+      "id": "N07",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "बड़ा वर्ग · square",
+      "formula": "(B+u)²=B(B+2u)+u²",
+      "condition": "पूर्णांक",
+      "example": "106**2=100*112+36",
+      "value": "11236"
+    },
+    {
+      "id": "N08",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "कैरी · carry",
+      "formula": "Bz+uv=B(z+q)+r",
+      "condition": "uv=Bq+r, 0≤r<B",
+      "example": "86*87=100*(73+1)+82",
+      "value": "7482"
+    },
+    {
+      "id": "N09",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "उधार · borrow",
+      "formula": "Bz−w=B(z−1)+(B−w)",
+      "condition": "0<w<B",
+      "example": "103*98=100*100+94",
+      "value": "10094"
+    },
+    {
+      "id": "N10",
+      "source": "N2",
+      "locator": "Near base · derived",
+      "topic": "कार्य आधार · working base",
+      "formula": "(B−u)(B−v)=B(B−u−v)+uv",
+      "condition": "B=50, decimal concatenation का प्रयोग न करें",
+      "example": "48*47=50*45+6",
+      "value": "2256"
+    }
+  ]
+}

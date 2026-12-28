@@ -1,0 +1,51 @@
+id|source|locator|topic|formula|condition|example
+A01|A1|AB_2.2|स्थानमान · decimal|next = 10x|दशमलव में एक स्थान बाएँ|10*37=370
+A02|A1|AB_2.3|वर्ग · square|x² = x·x|एक ही operand दो बार|19*19=361
+A03|A1|AB_2.3|घन · cube|x³ = x²·x|वर्ग दोबारा इस्तेमाल करें|7**2*7=343
+A04|A1|AB_2.4–5|मूल की जाँच · roots|r² = n or r³ = n|पूर्णांक मूल का प्रमाण, मूल निकालने का एकल आदेश नहीं|13**3=2197
+A05|A1|AB_2.6|त्रिभुज · triangle|2A = bh|h लम्बवत ऊँचाई|9*8/2=36
+A06|A1|AB_2.8|समलम्ब · trapezium|2A = (a+b)h|समानान्तर भुजाएँ a,b|14*(5+9)/2=98
+A07|A1|AB_2.10|परिधि · pi approximation|π ≈ 62832/20000|सन्निकटन। उदाहरण अनुपात की जाँच है|62832/20000=3927/1250
+A08|A1|AB_2.17|समकोण · right triangle|a²+b²=c²|c कर्ण|8**2+15**2=17**2
+A09|A1|AB_2.19|समांतर श्रेणी · progression|2S=n(2a+(n−1)d)|n पद, आरम्भ a, अन्तर d|5*(2*3+4*2)/2=35
+A10|A1|AB_2.19 special case|त्रिकोण संख्या · triangular|T=n(n+1)/2|n धनात्मक|20*21/2=210
+A11|A1|AB_2.21|क्रमिक योग · tetrahedral|n(n+1)(n+2)/6|पहली n त्रिकोण संख्याओं का योग|5*6*7/6=35
+A12|A1|AB_2.22|वर्ग योग · squares|n(n+1)(2n+1)/6|पहले n धन पूर्णांक|5*6*11/6=55
+A13|A1|AB_2.22|घन योग · cubes|[n(n+1)/2]²|पहले n धन पूर्णांक|(5*6/2)**2=225
+A14|A1|AB_2.23|गुणनफल · polarization|2ab=(a+b)²−a²−b²|बीच के वर्ग सीमा में हों|12**2-5**2-7**2=2*5*7
+A15|A1|AB_2.24|अन्तर और गुणनफल|s²=d²+4p|d=a−b, p=ab, s=a+b|3**2+4*40=13**2
+A16|A1|AB_2.26|त्रैराशिक · proportion|x=bc/a|a शून्य न हो|7*12/3=28
+A17|A1|AB_2.28|विलोम · inversion|y=ax+b ⇒ x=(y−b)/a|a गैरशून्य, कैलकुलेटर में पूरा भाग|(83-3)/8=10
+A18|A1|AB_2.31|सापेक्ष गति · motion|t=d/(u+v)|एक दूसरे की ओर स्थिर चाल|120/(7+5)=10
+A19|A1|AB_2.32–33|कुट्टक · kuttaka|N=am+r=bn+s|दोनों शेष अपने भाजक से छोटे|7*5+3=9*4+2
+A20|A7|Modern formulation|कुट्टक · consistency|am−bn=s−r|gcd(a,b) को s−r विभाजित करना होगा|7*5-9*4=2-3
+B01|B2|BSS_12 opening|भिन्न योग · fractions|a/b+c/d=(ad+bc)/(bd)|b,d गैरशून्य|2/3+3/4=17/12
+B02|B2|BSS_12.4|भिन्न भाग · reciprocal|(a/b)/(c/d)=ad/(bc)|b,c,d गैरशून्य|(3/5)/(2/7)=21/10
+B03|B2|BSS_12.5|भिन्न वर्ग · square|(a/b)²=a²/b²|b गैरशून्य|(4/7)**2=16/49
+B04|B2|BSS_12.21|चक्रीय चतुर्भुज · cyclic|K²=(s−a)(s−b)(s−c)(s−d)|s अर्धपरिमाप, चारों बिंदु एक वृत्त पर। उदाहरण आयत|(7-3)*(7-4)*(7-3)*(7-4)=12**2
+B05|B2|BSS_12.21 limiting case|त्रिभुज · Heron|K²=s(s−a)(s−b)(s−c)|s अर्धपरिमाप, त्रिभुज असमता|6*(6-3)*(6-4)*(6-5)=6**2
+B06|B2|BSS_18.30|शून्य · additive identity|a+0=a|कागज़ी गणना, PARL में शून्य लिखना अवैध|17+0=17
+B07|B2|BSS_18.30 ff.|धन और ऋण · signed sum|a+(−b)=a−b|PARL में धनात्मक परिणाम रखें|17+(-5)=12
+B08|B3|Algebra · composition|भावना · composition|(a²−Nb²)(c²−Nd²)=(ac+Nbd)²−N(ad+bc)²|N समान। केवल पूर्णांक पहचान|(3**2-2*2**2)*(3**2-2*2**2)=17**2-2*12**2
+B09|B3|Composition specialization|दो वर्गों का योग| (a²+b²)(c²+d²)=(ac−bd)²+(ad+bc)²|आधुनिक विशेष रूप|(1+4)*(9+16)=(3-8)**2+(4+6)**2
+B10|B3|Algebra · quadratic|द्विघात · completion|ax²+bx=c ⇒ (2ax+b)²=b²+4ac|a गैरशून्य, उदाहरण x=3|(2*2*3+1)**2=1+4*2*21
+L01|L1|Lil_12|स्थानानुसार जोड़ · place value|10a+b+10c+d=10(a+c)+b+d|दशमलव अंक|35+47=10*(3+4)+5+7
+L02|L1|Lil_14–17|खण्ड गुणन · split|a(b+c)=ab+ac|गुणक को बाँटें|135*12=135*10+135*2
+L03|L1|Lil_14–17|गुणन · factors|a(bc)=(ab)c|बीच की संख्या सीमा में हो|135*12=135*3*4
+L04|L1|Lil_19–21|योग वर्ग · expansion|(a+b)²=a²+2ab+b²|पूर्णांक|14**2=10**2+2*10*4+4**2
+L05|L1|Lil_19–21|वर्ग की युक्ति · square|x²=(x−r)(x+r)+r²|कैलकुलेटर में x>r|297**2=294*300+3**2
+L06|L1|Lil_24–27|घन विस्तार · expansion|(a+b)³=a³+3a²b+3ab²+b³|पूर्णांक|13**3=1000+900+270+27
+L07|L1|Lil_28 ff.|घनमूल जाँच · cube root|r³=n|पूर्ण घन का प्रमाण|27**3=19683
+L08|L7|Modern cyclic check|चक्रवाल · invariant|x²−Ny²=k|नमूना समाधान की जाँच, पूरी विधि नहीं|8**2-7*3**2=1
+L09|L5|Arithmetic · modern notation|गुणोत्तर योग · geometric|(r−1)S=a(rⁿ−1)|r≠1, n धनात्मक|3*(2**5-1)/(2-1)=93
+L10|L5|Arithmetic · modern notation|संचय · choices|C(n,2)=n(n−1)/2|अलग वस्तुओं की अनियोजित जोड़ी, n≥2|12*11/2=66
+N01|N2|Nikhilam|पूरक · complement|c=B−x|0<x<B|1000-457=543
+N02|N2|Near base|आधार से नीचे · below|(B−u)(B−v)=B(B−u−v)+uv|धनात्मक intermediate के लिए B>u+v|98*97=100*(100-2-3)+2*3
+N03|N2|Near base|आधार से ऊपर · above|(B+u)(B+v)=B(B+u+v)+uv|B,u,v धनात्मक|104*106=100*110+4*6
+N04|N2|Near base · derived|मिश्रित · mixed|(B+u)(B−v)=B(B+u−v)−uv|v<B, घटाव सही क्रम में|103*98=100*101-6
+N05|N2|Near base · derived|सममित · symmetric|(B−u)(B+u)=B²−u²|B>u|97*103=100**2-3**2
+N06|N2|Near base · derived|निकट वर्ग · square|(B−u)²=B(B−2u)+u²|धनात्मक intermediate के लिए B>2u|97**2=100*94+9
+N07|N2|Near base · derived|बड़ा वर्ग · square|(B+u)²=B(B+2u)+u²|पूर्णांक|106**2=100*112+36
+N08|N2|Near base · derived|कैरी · carry|Bz+uv=B(z+q)+r|uv=Bq+r, 0≤r<B|86*87=100*(73+1)+82
+N09|N2|Near base · derived|उधार · borrow|Bz−w=B(z−1)+(B−w)|0<w<B|103*98=100*100+94
+N10|N2|Near base · derived|कार्य आधार · working base|(B−u)(B−v)=B(B−u−v)+uv|B=50, decimal concatenation का प्रयोग न करें|48*47=50*45+6
