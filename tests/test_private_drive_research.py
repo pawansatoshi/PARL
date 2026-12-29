@@ -155,7 +155,7 @@ class DiagnosticTests(unittest.TestCase):
   env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'schedule','PARL_ZERO_OVERAGE_VERIFIED':'1','PARL_DRIVE_CONFIG':'not-json'}
   err=io.StringIO()
   with patch.dict(os.environ,env,clear=True),contextlib.redirect_stderr(err):
-   with self.assertRaises(SystemExit):d.run()
+   with self.assertRaises(SystemExit):d.main()
   self.assertIn('stage=config-parse',err.getvalue())
   self.assertIn('error=JSONDecodeError',err.getvalue())
   self.assertNotIn('not-json',err.getvalue())
