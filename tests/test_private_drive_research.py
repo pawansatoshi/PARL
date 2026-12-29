@@ -148,4 +148,15 @@ class ProposalTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as td:
    p=pathlib.Path(td);m=p/'autonomous/state/manifest.json';m.parent.mkdir(parents=True);m.write_text('{"dataset_sha256":"proper"}')
    with self.assertRaises(RuntimeError):d.merge_proposals(p,b'{"schema":1,"dataset_sha256":"wrong","candidates":{"p":[]}}')
+class DiagnosticTests(unittest.TestCase):
+ def test_invalid_private_config_reports_safe_stage_only(self):
+  import contextlib
+  from unittest.mock import patch
+  env={'GITHUB_REPOSITORY':'pawansatoshi/PARL','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'schedule','PARL_ZERO_OVERAGE_VERIFIED':'1','PARL_DRIVE_CONFIG':'not-json'}
+  err=io.StringIO()
+  with patch.dict(os.environ,env,clear=True),contextlib.redirect_stderr(err):
+   with self.assertRaises(SystemExit):d.run()
+  self.assertIn('stage=config-parse',err.getvalue())
+  self.assertIn('error=JSONDecodeError',err.getvalue())
+  self.assertNotIn('not-json',err.getvalue())
 if __name__=='__main__':unittest.main()

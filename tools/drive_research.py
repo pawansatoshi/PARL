@@ -261,31 +261,46 @@ def job_snapshot(root,day):
  with sqlite3.connect(ledger_path(root)) as db:
   n,cpu=db.execute("SELECT count(*),coalesce(sum(cpu),0) FROM jobs WHERE day=? AND status IN ('done','error')",(day,)).fetchone()
   return n,float(cpu),usage(db,day)
+STAGE='startup'
+def set_stage(value):
+ global STAGE
+ STAGE=value
 def run():
+ set_stage('repository-preflight')
  if os.environ.get('GITHUB_REPOSITORY')!='pawansatoshi/PARL' or os.environ.get('GITHUB_REF')!='refs/heads/main':fail('disallowed repository/ref')
  preflight=os.environ.get('PARL_PREFLIGHT_ONLY')=='1' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
  if not preflight and os.environ.get('PARL_ZERO_OVERAGE_VERIFIED')!='1':fail('zero-overage authorization absent')
  if os.environ.get('RUNNER_DEBUG')=='1':fail('debug logging is not permitted')
  from datetime import datetime,timezone
  if datetime.now(timezone.utc)>=datetime(2027,1,28,23,59,tzinfo=timezone.utc):fail('competition deadline')
+ set_stage('config-parse')
  cfg=json.loads(os.environ['PARL_DRIVE_CONFIG'])
+ set_stage('drive-oauth-and-permissions')
  store=Drive(cfg)
  # Do not expose the credential to subprocesses even if malicious environment output occurs.
  del os.environ['PARL_DRIVE_CONFIG']
  with tempfile.TemporaryDirectory(prefix='parl-private-') as p:
-  root=pathlib.Path(p);original=store.latest(require_marker=not preflight);unpack(original,root)
+  root=pathlib.Path(p)
+  set_stage('private-state-download')
+  original=store.latest(require_marker=not preflight)
+  set_stage('archive-validation')
+  unpack(original,root)
+  set_stage('checkpoint-verification')
   before=verified(root)
   if preflight:
    # Manual-only authorization check: no solver compilation or research.
    store.upload(original)
    print('PASS: restricted offline authorization, owner-only state, quota, independent checkpoint validation and private read/write. No research executed.')
    return
+  set_stage('candidate-mailbox-read')
   raw=store.inbox()
+  set_stage('candidate-validation-and-merge')
   if merge_proposals(root,raw):
    after_proposal=verified(root)
    if after_proposal>before:fail('proposal regression')
    store.upload(pack(root));before=after_proposal
    print('Private candidate packet independently checked and state preserved.')
+  set_stage('research-admission')
   day=utc_day()
   batch,spent=admission(root,day)
   if not batch:
@@ -295,10 +310,12 @@ def run():
   lease='remote-search-reservation-'+uuid.uuid4().hex
   reserve(root,day,lease,batch)
   verified(root)
+  set_stage('reservation-checkpoint-upload')
   store.upload(pack(root))
   release(root,day,lease)
   prior_jobs,prior_cpu,prior_charge=job_snapshot(root,day)
   with (root/'autonomous/state/champion.csv').open(newline='') as f:before_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
+  set_stage('bounded-research-execution')
   for stem in ('group','generative'):
    quiet(['g++','-O3','-std=c++17','autonomous/'+stem+'.cpp','-o','autonomous/'+stem],root,35)
   if (root/'phase7/bank_closure.cpp').is_file() and (root/'phase7/bank_tournament.py').is_file():
@@ -306,6 +323,7 @@ def run():
   args=[sys.executable,'autonomous/worker.py','--evidence-only','--workers',str(WORKERS),'--batch-cpu',str(batch),'--daily-cpu',str(DAILY_SEARCH_CPU),'--wall',str(SEARCH_WALL),'--max-jobs',str(MAX_JOBS)]
   if (root/'phase6/families_bound.csv').is_file():args+=['--families','phase6/families_bound.csv']
   quiet(args,root,240)
+  set_stage('final-independent-verification')
   after=verified(root)
   jobs,cpu,charged=job_snapshot(root,day)
   if utc_day()!=day or charged>DAILY_SEARCH_CPU+1e-8 or charged-prior_charge>batch+1e-8:
@@ -314,6 +332,7 @@ def run():
   if after>before:fail('regression')
   with (root/'autonomous/state/champion.csv').open(newline='') as f:after_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
   if before_rows.keys()!=after_rows.keys() or any(after_rows[k]>v for k,v in before_rows.items()):fail('per-puzzle regression')
+  set_stage('final-private-state-upload')
   data=pack(root);store.upload(data)
  if jobs>prior_jobs and cpu>prior_cpu:
   print('Private computational jobs executed; state independently verified and preserved.')
@@ -321,6 +340,9 @@ def run():
   print('No research executed: no completed positive-CPU job; verified state preserved.')
 if __name__=='__main__':
  try:run()
- except Exception:
-  # No traceback, URLs, response body, solver output, scores or secret values in public logs.
-  print('Private research batch stopped safely; inspect the authorized private configuration.',file=sys.stderr);sys.exit(1)
+ except Exception as exc:
+  # Emit only a non-sensitive stage, exception class and optional HTTP status.
+  # Never print exception text, URLs, response bodies, solver output or secrets.
+  kind=type(exc).__name__;status=getattr(exc,'code',None)
+  suffix=f' http_status={status}' if isinstance(status,int) else ''
+  print(f'Private research stopped safely; stage={STAGE}; error={kind}{suffix}',file=sys.stderr);sys.exit(1)
