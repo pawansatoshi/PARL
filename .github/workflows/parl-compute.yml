@@ -1,6 +1,12 @@
 name: PARL Kaggle backend verification
 on:
   workflow_dispatch:
+    inputs:
+      check_id:
+        description: Existing verification ID to recheck, or leave blank for new synthetic checks
+        required: false
+        type: string
+        default: "52438914574" 
   push:
     branches: [main]
     paths: ['.github/workflows/parl-compute.yml']
@@ -44,6 +50,7 @@ jobs:
       - id: result
         if: steps.window.outputs.active == 'yes'
         env:
+          PARL_RECHECK: ${{ github.event_name == 'push' && '52438914574' || inputs.check_id }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: '"$RUNNER_TEMP/cli/bin/python" -I tools/parl_compute.py'
   report:
