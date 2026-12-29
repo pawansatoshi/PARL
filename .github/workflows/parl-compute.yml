@@ -1,4 +1,5 @@
 name: PARL Kaggle backend verification
+# Re-check existing jobs without consuming another accelerator slot.
 on:
   workflow_dispatch:
     inputs:
