@@ -3,7 +3,7 @@ import json,os,pathlib,re,subprocess,sys,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
 P=pathlib.Path
 token=os.environ.pop('KAGGLE_API_TOKEN','')
-run=os.environ['GITHUB_RUN_ID']
+run=os.environ.get('PARL_RECHECK') or os.environ['GITHUB_RUN_ID']
 assert token and run.isdigit()
 home=tempfile.TemporaryDirectory()
 root=P(home.name)
@@ -66,11 +66,15 @@ def check(device):
         cells=[dict(cell_type='code',source=['request='+repr(device)+'\n',src],metadata={},execution_count=None,outputs=[])])
     (path/'test.ipynb').write_text(json.dumps(notebook))
     (path/'kernel-metadata.json').write_text(json.dumps(meta))
-    out=cli('kernels','push','-p',str(path),*(['--accelerator',shape] if shape else []))
+    if os.environ.get('PARL_RECHECK'):
+        out='read-only'
+    else:out=cli('kernels','push','-p',str(path),*(['--accelerator',shape] if shape else []))
     if out in ('error','denied','quota'):return out
     until=time.monotonic()+175
+    first=True
     while time.monotonic()<until:
-        time.sleep(12)
+        if not first: time.sleep(14)
+        first=False
         status=cli('kernels','status',slug).lower()
         if 'complete' in status:
             outdir=root/('out'+device)
@@ -81,6 +85,9 @@ def check(device):
             if device==name and type(ms)==int and 0<=ms<=600000:return 'pass'+str(ms)
             return 'unavailable'
         if 'error' in status or 'cancel' in status:return 'error'
+        if 'fail' in status:return 'failed'
+        if 'quota' in status:return 'quota'
+        if 'denied' in status:return 'denied'
     return 'timeout'
 def safe(device):
     try:return check(device)
