@@ -338,7 +338,7 @@ def run():
   print('Private computational jobs executed; state independently verified and preserved.')
  else:
   print('No research executed: no completed positive-CPU job; verified state preserved.')
-if __name__=='__main__':
+def main():
  try:run()
  except Exception as exc:
   # Emit only a non-sensitive stage, exception class and optional HTTP status.
@@ -346,3 +346,4 @@ if __name__=='__main__':
   kind=type(exc).__name__;status=getattr(exc,'code',None)
   suffix=f' http_status={status}' if isinstance(status,int) else ''
   print(f'Private research stopped safely; stage={STAGE}; error={kind}{suffix}',file=sys.stderr);sys.exit(1)
+if __name__=='__main__':main()
