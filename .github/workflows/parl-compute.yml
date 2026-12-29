@@ -1,6 +1,8 @@
 name: PARL Kaggle backend verification
 # Re-check existing jobs without consuming another accelerator slot.
 on:
+  schedule:
+    - cron: '11 * * * *'
   workflow_dispatch:
     inputs:
       check_id:
@@ -26,7 +28,7 @@ jobs:
     steps:
       - id: window
         name: Check contest window
-        run: if [[ $(date -u +%F) < 2027-01-29 ]]; then echo active=yes >> "$GITHUB_OUTPUT"; fi
+        run: if [[ $(date -u +%F) < 2026-12-31 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then echo active=yes >> "$GITHUB_OUTPUT"; fi
 
       - if: steps.window.outputs.active == 'yes'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,7 +53,7 @@ jobs:
       - id: result
         if: steps.window.outputs.active == 'yes'
         env:
-          PARL_RECHECK: ${{ github.event_name == 'push' && '52438914574' || inputs.check_id }}
+          PARL_RECHECK: ${{ github.event_name != 'workflow_dispatch' && '52438914574' || inputs.check_id }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: '"$RUNNER_TEMP/cli/bin/python" -I tools/parl_compute.py'
   report:
