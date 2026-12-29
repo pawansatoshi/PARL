@@ -1,6 +1,11 @@
 name: Santa 2026 read-only status
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/santa-status.yml']
+  schedule:
+    - cron: '23 2,8,14,20 * * *'
 permissions:
   contents: read
 concurrency:
@@ -8,29 +13,68 @@ concurrency:
   cancel-in-progress: false
 jobs:
   status:
-    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main'
+    if: github.repository == 'pawansatoshi/PARL' && github.ref == 'refs/heads/main' && vars.PARL_ZERO_OVERAGE_VERIFIED == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      board: ${{ steps.result.outputs.board }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: window
+        name: Check contest window
+        run: if [[ $(date -u +%F) < 2027-01-29 ]]; then echo active=yes >> "$GITHUB_OUTPUT"; fi
+
+      - if: steps.window.outputs.active == 'yes'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/santa_status.py
             /tools/kaggle-linux-py312.lock
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - if: steps.window.outputs.active == 'yes'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Install hash-locked official CLI without credentials
+      - if: steps.window.outputs.active == 'yes'
+        name: Install hash-locked official CLI without credentials
         run: |
           python -m venv "$RUNNER_TEMP/cli"
           "$RUNNER_TEMP/cli/bin/python" -Im pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --require-hashes -r tools/kaggle-linux-py312.lock
           "$RUNNER_TEMP/cli/bin/python" -Im pip check
           "$RUNNER_TEMP/cli/bin/kaggle" --version
-      - name: Read team status and public leaderboard
+      - id: result
+        if: steps.window.outputs.active == 'yes'
+        name: Read team status and public leaderboard
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
+          set -eo pipefail
           ulimit -c 0
-          "$RUNNER_TEMP/cli/bin/python" -I tools/santa_status.py
+          "$RUNNER_TEMP/cli/bin/python" -I tools/santa_status.py | tee "$RUNNER_TEMP/summary"
+          python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
+          import re,sys
+          def parse(log):
+              def get(pattern):
+                  m=re.search('^'+pattern+'$',log,re.M)
+                  if not m:raise ValueError('Incomplete Kaggle report')
+                  return m.groups()
+              scores=list(map(int,get(r"Leading scores (\d+) (\d+) (\d+) (\d+)")))
+              count,full=map(int,get(r"Public teams read (\d+) \| last page reached ([01])"))
+              if not (scores==sorted(scores) and 0<scores[0]<=scores[-1]<=4096000 and 4<=count<=8000):raise ValueError('Invalid board')
+              rank='unknown'
+              if 'No submission history | no verified rank' in log.splitlines():rank='unranked'
+              elif 'Verified team position ' in log:
+                  pos,pts,gap=map(int,get(r'Verified team position (\d+) \| public score (\d+) \| gap to leader (\d+)'))
+                  if not (1<=pos<=count and pts-scores[0]==gap):raise ValueError('Rank mismatch')
+                  rank=str(pos)
+              return '-'.join(map(str,[*scores,count,full,rank]))
+          if __name__=='__main__':print('board='+parse(open(__import__("os").environ["RUNNER_TEMP"]+"/summary").read()))
+          PY
+  board:
+    needs: status
+    if: needs.status.outputs.board != ''
+    name: PARL-Board-${{ needs.status.outputs.board }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "Validated competition totals only"
