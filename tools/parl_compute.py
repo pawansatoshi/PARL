@@ -70,7 +70,7 @@ def check(device):
         out='read-only'
     else:out=cli('kernels','push','-p',str(path),*(['--accelerator',shape] if shape else []))
     if out in ('error','denied','quota'):return out
-    until=time.monotonic()+175
+    until=time.monotonic()+(30 if os.environ.get("PARL_RECHECK") else 175)
     first=True
     while time.monotonic()<until:
         if not first: time.sleep(14)
@@ -88,6 +88,8 @@ def check(device):
         if 'fail' in status:return 'failed'
         if 'quota' in status:return 'quota'
         if 'denied' in status:return 'denied'
+    for key in ('queued','running','pending','starting','initializing','submitted','unknown'):
+        if key in status:return key
     return 'timeout'
 def safe(device):
     try:return check(device)
