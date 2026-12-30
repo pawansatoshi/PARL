@@ -142,11 +142,17 @@ def merge_proposals(root,raw):
  # plus bounded provenance. Independently replay a complete merged CSV first.
  if len(raw)>MAX_INBOX:fail('candidate packet too large')
  packet=json.loads(raw)
- if not isinstance(packet,dict) or set(packet)-{'schema','dataset_sha256','candidates','evidence'} or packet.get('schema')!=1:fail('invalid candidate packet')
+ digest=sha(raw);tag='private-proposal-'+digest
+ if not isinstance(packet,dict) or set(packet)-{'schema','dataset_sha256','candidates','evidence'} or packet.get('schema')!=1:
+  # Older compatible transports consumed historical envelopes. Only an exact
+  # digest previously recorded as verified by the private ledger is a no-op.
+  if ledger_path(root).is_file():
+   with sqlite3.connect(ledger_path(root)) as db:
+    if db.execute("SELECT 1 FROM research_hypotheses WHERE id=? AND status='verified-private-proposal'",(tag,)).fetchone():return False
+  fail('invalid candidate packet')
  candidates=packet.get('candidates')
  if not isinstance(candidates,dict) or len(candidates)>1000:fail('invalid candidate list')
  if not candidates:return False
- digest=sha(raw);tag='private-proposal-'+digest
  manifest_path=root/'autonomous/state/manifest.json';manifest=json.loads(manifest_path.read_text())
  if packet.get('dataset_sha256')!=manifest['dataset_sha256']:fail('candidate dataset mismatch')
  evidence=json.dumps(packet.get('evidence',{}),separators=(',',':'),sort_keys=True)
@@ -347,3 +353,4 @@ def main():
   suffix=f' http_status={status}' if isinstance(status,int) else ''
   print(f'Private research stopped safely; stage={STAGE}; error={kind}{suffix}',file=sys.stderr);sys.exit(1)
 if __name__=='__main__':main()
+
