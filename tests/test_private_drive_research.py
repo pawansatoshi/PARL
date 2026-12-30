@@ -160,3 +160,16 @@ class DiagnosticTests(unittest.TestCase):
   self.assertIn('error=JSONDecodeError',err.getvalue())
   self.assertNotIn('not-json',err.getvalue())
 if __name__=='__main__':unittest.main()
+
+
+class ReplayEnvelopeTests(unittest.TestCase):
+ def test_consumed_legacy_packet_is_idempotent(self):
+  import sqlite3
+  raw=b'{"schema_version":1,"candidates":{"example":[]}}'
+  with tempfile.TemporaryDirectory() as td:
+   p=pathlib.Path(td);dbp=d.ledger_path(p);dbp.parent.mkdir(parents=True)
+   with sqlite3.connect(dbp) as db:
+    db.execute('CREATE TABLE research_hypotheses(id TEXT PRIMARY KEY,status TEXT)')
+    db.execute('INSERT INTO research_hypotheses VALUES(?,?)',('private-proposal-'+d.sha(raw),'verified-private-proposal'))
+   self.assertFalse(d.merge_proposals(p,raw))
+   with self.assertRaises(RuntimeError):d.merge_proposals(p,raw+b' ')
