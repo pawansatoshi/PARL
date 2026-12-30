@@ -271,6 +271,13 @@ STAGE='startup'
 def set_stage(value):
  global STAGE
  STAGE=value
+def record_agent_evidence(root):
+ # Load only checked-in, reviewed code; Python -I deliberately excludes local imports.
+ import importlib.util
+ path=pathlib.Path(__file__).with_name('agent_lifecycle.py')
+ spec=importlib.util.spec_from_file_location('parl_agent_lifecycle',path)
+ mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+ mod.persist(root,identities(root))
 def run():
  set_stage('repository-preflight')
  if os.environ.get('GITHUB_REPOSITORY')!='pawansatoshi/PARL' or os.environ.get('GITHUB_REF')!='refs/heads/main':fail('disallowed repository/ref')
@@ -304,6 +311,7 @@ def run():
   if merge_proposals(root,raw):
    after_proposal=verified(root)
    if after_proposal>before:fail('proposal regression')
+   record_agent_evidence(root)
    store.upload(pack(root));before=after_proposal
    print('Private candidate packet independently checked and state preserved.')
   set_stage('research-admission')
@@ -339,6 +347,7 @@ def run():
   with (root/'autonomous/state/champion.csv').open(newline='') as f:after_rows={r['id']:len(json.loads(r['program'])) for r in csv.DictReader(f)}
   if before_rows.keys()!=after_rows.keys() or any(after_rows[k]>v for k,v in before_rows.items()):fail('per-puzzle regression')
   set_stage('final-private-state-upload')
+  record_agent_evidence(root)
   data=pack(root);store.upload(data)
  if jobs>prior_jobs and cpu>prior_cpu:
   print('Private computational jobs executed; state independently verified and preserved.')
