@@ -97,11 +97,13 @@ function show(){
  out+='<article class="detail">'+row('V18 · '+(active?'Hourly research':'Window closed'),active?'Next scheduled · '+boardTime(t):'Research schedule: check GitHub Actions')+'<p class="note">Historical wave snapshot; current private research runs are separate. Batch '+data.waves.at(-1)[1]+' is the last synchronized result. Scheduled times do not confirm execution.</p></article>'
  }
  if(['activity','overview'].includes(page))out+='<h2>GitHub workflows</h2><article id="jobs"></article>'
+ window.PARLTelemetry?.detach();
+ if(page==='overview')out='<div id="telemetry-overview"></div>'+out;
  $('main').innerHTML='<p class="note" id="report-state"></p>'+out+'<p class="detail">Campaign sources reviewed 29 Dec 2026 · Check organizer pages for changes.</p>'
  $('#report-state').textContent=page==='overview'||page==='elf'?'':reportState;$('#owner').textContent='↻ Refresh'
- $('#owner').onclick=()=>{$('#owner').textContent='Refreshing…';loadReport();refresh();if(window.PARLMission?.isUnlocked())window.PARLMission.refreshAll();else refreshLive()}
+ $('#owner').onclick=()=>{$('#owner').textContent='Refreshing…';loadReport();refresh();if(window.PARLMission?.isUnlocked()){window.PARLMission.refreshAll();window.PARLTelemetry?.refresh()}else refreshLive()}
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(c?'campaigns':page)))
- draw();jobs()
+ draw();jobs();window.PARLTelemetry?.mount()
 }
 function jobs(){if(!$('#jobs'))return
  $('#jobs').innerHTML='<div class="row"><p id="stamp"></p><button id="refresh">Refresh ↻</button></div><div id="list"></div><div class="links">'+link('Open Actions',repo+'/actions')+'</div>'
@@ -117,4 +119,5 @@ sessionStorage.removeItem('parl')
 onhashchange=()=>{show();scrollTo(0,0)}
 show();loadReport();refresh();refreshLive()
 setInterval(()=>{if(!document.hidden){if($('#jobs'))refresh();loadReport();refreshLive()}},180000)
+
 

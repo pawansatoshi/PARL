@@ -28,6 +28,9 @@
     },
     "api/kaggle-overview.js": {
       "maxDuration": 60
+    },
+    "api/kaggle-telemetry.js": {
+      "maxDuration": 60
     }
   }
 }

@@ -57,3 +57,21 @@ details{border:1px solid #35444c;border-radius:10px;padding:0 12px;margin:12px 0
  #mission-push,#mission-submit,#mission-refresh-run,#repair-drive{width:100%}#mission-confirm{bottom:6px}.status-card .row{align-items:flex-start}.status-card .row button{width:100%}
  .row{gap:8px}footer{font-size:12px}.plot{height:auto;min-height:90px}.track{padding:14px 6px}
 }
+
+
+/* Shared owner telemetry: one card moved between Overview and Outputs. */
+#quota-card{margin:16px 0;min-width:0}
+#quota-card h2{margin:0;font-size:clamp(18px,2vw,22px)}
+.quota-head{margin-bottom:14px;flex-wrap:wrap}
+.quota-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quota-grid section{min-width:0;padding:12px;border:1px solid #354951;border-radius:10px;background:#0b171b;overflow-wrap:anywhere}
+.quota-grid h3{font-size:13px;color:#a6c2c9;margin:0 0 7px}
+.quota-grid strong{display:block;font-size:clamp(15px,1.5vw,19px);color:#e5f5f0;line-height:1.4;font-variant-numeric:tabular-nums}
+.quota-grid p,.quota-source{font-size:13px;line-height:1.5;margin:5px 0;color:#a9c1c7}
+.quota-grid .quota-reference{font-size:14px}
+.quota-source{margin:12px 0 0}
+@media(max-width:760px){.quota-grid{grid-template-columns:minmax(0,1fr)}.quota-head button,.quota-head .btn{width:100%;text-align:center;min-height:44px}}
+@media(min-width:1600px){.quota-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#quota-card[hidden],#quota-card [hidden]{display:none!important}
+#quota-card button,#quota-card .btn{min-height:44px}
