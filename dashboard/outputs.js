@@ -17,7 +17,8 @@ for(const f of j.files){const label=document.createElement('label'),box=document
 const showSize=n=>meta.textContent='v'+f.version+' · '+size(n)+(n==null?'':' · '+n.toLocaleString()+' bytes');
 const verify=f.timeSource!=='kaggle-created'||f.size==null;
 if(verify){meta.textContent='v'+f.version+' · Checking file size…';pending.push({f,showSize})}else showSize(f.size);
-time.textContent=(f.timeSource==='kaggle-created'?'Generated: ':f.timeSource==='storage-modified'?'Storage modified: ':f.timeSource==='kaggle-modified'?'Modified: ':'')+ist(f.generatedAt);info.append(title,meta,time);label.append(box,info);list.append(label)}
+time.textContent=(f.timeSource==='kaggle-created'?'Generated: ':f.timeSource==='storage-modified'?'Storage modified: ':f.timeSource==='kaggle-modified'?'Modified: ':'')+ist(f.generatedAt);info.append(title,meta,time);label.append(box,info);const row=document.createElement('div');row.className='output-row';row.append(label);
+if(j.kernel.startsWith('pawansatoshi/notebookdb19519001/')&&/\.csv$/i.test(f.name)&&!f.name.includes('/')){const submit=document.createElement('button');submit.type='button';submit.className='mission-file-submit';submit.textContent='Submit '+f.name+' to Santa 2026';submit.addEventListener('click',()=>window.PARLMission?.reviewOutput(j.kernel,f.name));row.append(submit)}list.append(row)}
 // When official creation metadata is missing, the actual attachment is authoritative.
 // Keep the mobile operation bounded; do not persist private report contents.
 if(pending.length)status.textContent='Verifying exact file sizes…';
@@ -31,3 +32,4 @@ el('repair-drive').onclick=()=>run(async()=>{status.textContent='Checking app fo
 el('download-selected').onclick=()=>run(async()=>{let names=selected(),r=await request('download',{files:names}),blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const disposition=r.headers.get('Content-Disposition')||'',match=/filename="([^"]+)"/.exec(disposition);if(!match){URL.revokeObjectURL(url);throw Error('Server did not return a versioned filename')}a.download=match[1];document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Download requested for '+names.length+' output(s).'});
 el('save-drive').onclick=()=>run(async()=>{let names=selected(),done=[];for(let name of names){try{let r=await (await request('save',{files:[name]})).json();done.push((r.filename||name)+' — '+r.result)}catch(e){status.textContent='Saved: '+done.join(', ')+'\nStopped: '+e.message;return}}status.textContent=done.join('\n')});
 })();
+

@@ -21,5 +21,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/kaggle-mission.js": {
+      "maxDuration": 60
+    }
+  }
 }

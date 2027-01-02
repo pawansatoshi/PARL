@@ -6,3 +6,14 @@
 #output-desk{width:min(1120px,92%);margin:25px auto;min-height:70vh}#output-desk label{display:block;margin:14px 0 6px}#output-desk input[type=checkbox]{width:auto;min-width:22px;height:22px;accent-color:var(--m)}#file-list label{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere;border-top:1px solid var(--b);padding:12px 0}button:disabled{opacity:.45;cursor:not-allowed}#output-status,#official{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px}#output-desk[hidden],main[hidden]{display:none!important}
 
 #file-list label>span{display:flex;flex-direction:column;gap:4px;min-width:0}#file-list label strong{overflow-wrap:anywhere;font-size:15px}#file-list label small{font-family:system-ui,sans-serif;letter-spacing:0;color:var(--g);line-height:1.4}#output-status{overflow-wrap:anywhere}
+
+/* Owner mission control */
+#mission-panel { margin-top: 1rem; }
+#mission-panel section { border-top: 1px solid #324054; padding-top: 1rem; margin-top: 1rem; }
+#mission-panel textarea { box-sizing: border-box; width: 100%; color: inherit; background: #151d29; border: 1px solid #49566b; border-radius: 8px; padding: 12px; font: 14px monospace; resize: vertical; }
+#mission-panel input[type=file] { box-sizing: border-box; width: 100%; }
+#mission-confirm { background: #28251b; border: 1px solid #c2984b; border-radius: 10px; padding: 1rem; }
+.mission-history-row { padding: 9px 0; border-bottom: 1px solid #324054; overflow-wrap: anywhere; }
+.output-row { margin-bottom: 0.6rem; }
+.mission-file-submit { margin: 0 0 0.5rem 1.5rem; font-size: 0.9rem; }
+#mission-message, #mission-sub-status, #mission-run-status { overflow-wrap: anywhere; }
