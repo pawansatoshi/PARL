@@ -7,7 +7,13 @@ function authorized(req,env){const expected=env.PARL_KEY_HASH||'';const token=St
 function kernelRef(str){const m=/^([a-z0-9][a-z0-9_-]{0,79})\/([a-z0-9][a-z0-9_-]{0,127})(?:\/(\d{1,8}))?$/i.exec(str||'');if(!m||m[3]==='0')throw err(400,'Use owner/notebook or owner/notebook/version');return {owner:m[1],slug:m[2],version:m[3]?Number(m[3]):null}}
 function safeName(s){return typeof s==='string'&&s.length<=240&&s.split('/').every(p=>p&&p!=='.'&&p!=='..'&&/^[\w .()+-]+$/.test(p))}
 function credentials(env){const token=(env.KAGGLE_API_TOKEN||'').trim(),key=(env.KAGGLE_KEY||'').trim(),user=(env.KAGGLE_USERNAME||'').trim();if(token)return 'Bearer '+token;if(/^KGAT_/i.test(key))return 'Bearer '+key;if(user&&key)return 'Basic '+Buffer.from(user+':'+key).toString('base64');throw err(503,'Kaggle credentials missing in Vercel production. Configure KAGGLE_API_TOKEN or KAGGLE_USERNAME and KAGGLE_KEY.')}
-async function rpc(service,method,data,env,fetcher){const r=await fetcher('https://www.kaggle.com/api/v1/'+service+'/'+method,{method:'POST',headers:{Authorization:credentials(env),'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw err(502,'Kaggle API '+r.status+' — check credentials and notebook access');return r.json()}
+async function rpc(service,method,data,env,fetcher){
+ const authorization=credentials(env);let r;
+ try{r=await fetcher('https://www.kaggle.com/api/v1/'+service+'/'+method,{method:'POST',headers:{Authorization:authorization,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),redirect:'manual',signal:AbortSignal.timeout(15000)})}
+ catch{throw err(502,'Kaggle '+method+' transport failed (host: www.kaggle.com)')}
+ if(!r.ok)throw err(502,'Kaggle '+method+' HTTP '+r.status+' (host: www.kaggle.com) — check credentials and access');
+ try{return await r.json()}catch{throw err(502,'Kaggle '+method+' HTTP '+r.status+' returned invalid JSON (host: www.kaggle.com)')}
+}
 const kernels='kernels.KernelsApiService',comp='competitions.CompetitionApiService';
 function sizeBytes(value){if(typeof value==='number'&&Number.isSafeInteger(value)&&value>=0)return value;if(typeof value==='string'&&/^\d+$/.test(value)){const n=Number(value);return Number.isSafeInteger(n)?n:null}return null}
 function instant(value){let ms;if(typeof value==='string'&&(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value)||/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value)))ms=Date.parse(value);else if(value&&typeof value==='object'&&/^\d+$/.test(String(value.seconds)))ms=Number(value.seconds)*1000+Math.floor(Number(value.nanos||0)/1000000);else return null;if(!Number.isFinite(ms)||ms<Date.UTC(2000,0,1)||ms>Date.now()+86400000)return null;return new Date(ms).toISOString()}
@@ -40,3 +46,4 @@ function makeHandler(env=process.env,fetcher=fetch){return async(req,res)=>{res.
 module.exports=makeHandler();module.exports.makeHandler=makeHandler;module.exports._test={kernelRef,safeName,authorized,zip,checkedScore,allowed,credentials,instant,sizeBytes,istStamp,filenameFor,zipFilename};
 
 module.exports._mission={authorized,kernelRef,safeName,rpc,listing,bytes,crc};
+

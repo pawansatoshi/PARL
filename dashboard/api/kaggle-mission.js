@@ -43,7 +43,44 @@ function sign(obj,key){const payload=Buffer.from(JSON.stringify(obj)).toString('
 function verify(token,key,op){if(typeof token!=='string'||token.length>2048)throw fail(400,'Confirmation required');const [p,s,...rest]=token.split('.');if(rest.length||!p||! /^[a-f0-9]{64}$/.test(s||''))throw fail(400,'Invalid confirmation');const actual=createHmac('sha256',key).update(p).digest('hex');if(!timingSafeEqual(Buffer.from(s,'hex'),Buffer.from(actual,'hex')))throw fail(400,'Invalid confirmation');let j;try{j=JSON.parse(Buffer.from(p,'base64url').toString())}catch{throw fail(400,'Invalid confirmation')};if(j.exp<Date.now()||j.h!==digest(JSON.stringify(op))||! /^[a-f0-9]{24}$/.test(j.n||''))throw fail(400,'Confirmation expired or inputs changed');return j}
 function status(s){return String(s||'').split('.').pop().toUpperCase()}
 function submissionView(s){return {ref:int(s.ref),status:status(s.status)||'UNKNOWN',publicScore:status(s.status)==='COMPLETE'&&s.publicScore!=null?String(s.publicScore).slice(0,64):null,description:typeof s.description==='string'?s.description.slice(0,300):'',error:typeof s.errorDescription==='string'?s.errorDescription.slice(0,300):null,date:s.date||null,fileName:s.fileName||null}}
-function uploadHost(u){try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&!x.port&&(x.hostname==='storage.googleapis.com'||x.hostname.endsWith('.storage.googleapis.com')||x.hostname==='www.kaggle.com'||x.hostname==='kaggleusercontent.com'||x.hostname.endsWith('.kaggleusercontent.com'))}catch{return false}}
+// Only the competition API may supply the destination. Never accept caller URLs,
+ // forward Kaggle credentials, or follow redirects to arbitrary hosts.
+const UPLOAD_ORIGINS=new Set(['storage.googleapis.com','www.googleapis.com','upload.kaggle.com','www.kaggle.com','kaggle.com','kaggleusercontent.com']);
+function parseUploadUrl(value){
+ if(typeof value!=='string'||!value||value.length>16384||/[\u0000-\u0020\u007f\\]/.test(value))return null;
+ try{
+  // Allow an origin-relative path only on Kaggle itself; reject protocol-relative URLs.
+  if(value.startsWith('/')&&!value.startsWith('//'))return new URL(value,'https://www.kaggle.com');
+  if(!/^https?:\/\//i.test(value))return null;
+  return new URL(value);
+ }catch{return null}
+}
+function publicHost(url){return url&&/^[a-z0-9.\-]{1,253}$/i.test(url.hostname)?url.hostname:'unparseable'}
+function uploadHost(value){
+ const u=parseUploadUrl(value);
+ if(!u||u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return false;
+ // Google owns the DNS for these exact endpoints / virtual-hosted GCS buckets.
+ // No wildcard googleapis.com, IP literals, local hosts or arbitrary origins.
+ return UPLOAD_ORIGINS.has(u.hostname)||u.hostname.endsWith('.storage.googleapis.com')||u.hostname.endsWith('.kaggleusercontent.com');
+}
+function uploadDestination(start){
+ if(!start||typeof start!=='object'||Array.isArray(start))throw fail(502,'Kaggle StartSubmissionUpload returned an unexpected response');
+ const values=['createUrl','create_url','uploadUrl','upload_url'].filter(k=>Object.hasOwn(start,k)&&start[k]!=null&&start[k]!=='').map(k=>start[k]);
+ if(!values.length)throw fail(502,'Kaggle StartSubmissionUpload response is missing the upload URL (createUrl/create_url)');
+ if(values.some(v=>typeof v!=='string'||v!==values[0]))throw fail(502,'Kaggle StartSubmissionUpload returned conflicting or non-string upload URLs');
+ const url=values[0],parsed=parseUploadUrl(url);
+ if(!uploadHost(url))throw fail(502,'Kaggle StartSubmissionUpload rejected upload destination (host: '+publicHost(parsed)+')');
+ if(typeof start.token!=='string'||!start.token.trim()||start.token.length>16384)throw fail(502,'Kaggle StartSubmissionUpload response is missing a valid upload token (host: '+publicHost(parsed)+')');
+ return {url:url.startsWith('/')?parsed.href:url,host:parsed.hostname,token:start.token};
+}
+async function putSubmission(destination,data,fetcher){
+ let response;
+ try{response=await fetcher(destination.url,{method:'PUT',body:data,headers:{'Content-Length':String(data.length)},redirect:'manual',signal:AbortSignal.timeout(25000)})}
+ catch{throw fail(502,'Kaggle file upload transport failed (host: '+destination.host+'); CreateSubmission was not called')}
+ // Kaggle CLI only accepts HTTP 200 or 201 as completed uploads. A GCS 308
+ // means incomplete/resumable, not a completed file. Never submit it or follow it.
+ if(![200,201].includes(response.status))throw fail(502,'Kaggle file upload HTTP '+response.status+' (host: '+destination.host+'); CreateSubmission was not called');
+}
 function metadata(m){
  if(!m||m.ref!==TARGET||!int(m.id)||!int(m.currentVersionNumber)||typeof m.title!=='string'||m.title.length<5||String(m.language).toLowerCase()!=='python'||!['script','notebook'].includes(String(m.kernelType).toLowerCase()))throw fail(409,'Cannot safely identify existing Python notebook metadata');
  const arrays={};for(const k of ['datasetDataSources','competitionDataSources','kernelDataSources','modelDataSources','categoryIds']){let v=m[k]??[];if(!Array.isArray(v)||v.some(x=>typeof x!=='string')||v.length>100)throw fail(409,'Unsupported existing notebook metadata');arrays[k]=v}
@@ -79,11 +116,12 @@ function makeHandler(env=process.env,fetcher=fetch){
  let data;if(op.kind==='submit-local')data=decode(op.data,UPLOAD);else{const ref=kernelRef(op.kernel);const file=(await listing(ref,env,fetcher)).find(f=>f.name===op.name);if(!file)throw fail(404,'Pinned output no longer exists');data=await bytes(file,fetcher)}
  validateFile(op.name,data);
  const start=await call(C,'StartSubmissionUpload',{competitionName:COMP,fileName:op.name,contentLength:data.length,lastModifiedEpochSeconds:Math.floor(Date.now()/1000)});
- if(typeof start.token!=='string'||!start.token||!uploadHost(start.createUrl))throw fail(502,'Kaggle returned an invalid upload destination');
- const up=await fetcher(start.createUrl,{method:'PUT',body:data,headers:{'Content-Length':String(data.length)},redirect:'error',signal:AbortSignal.timeout(25000)});if(!up.ok)throw fail(502,'Submission file upload failed; no submission created');
- const j=await call(C,'CreateSubmission',{competitionName:COMP,blobFileTokens:start.token,submissionDescription:[op.description,marker].filter(Boolean).join(' ')});
+ const destination=uploadDestination(start);
+ await putSubmission(destination,data,fetcher);
+ const j=await call(C,'CreateSubmission',{competitionName:COMP,blobFileTokens:destination.token,submissionDescription:[op.description,marker].filter(Boolean).join(' ')});
  const ref=int(j.ref);if(!ref)throw fail(502,'Submission result uncertain; refresh submissions before retrying');return res.json({ref,status:'ACCEPTED',publicScore:null})
  }catch(e){return res.status(e.status||502).json({error:e.status?e.message:'Request failed or outcome uncertain; refresh status before retrying'})}}
 }
-module.exports=makeHandler();module.exports.makeHandler=makeHandler;module.exports._test={validateFile,archive,csv,input,metadata,sign,verify,uploadHost};
+module.exports=makeHandler();module.exports.makeHandler=makeHandler;module.exports._test={validateFile,archive,csv,input,metadata,sign,verify,uploadHost,uploadDestination};
+
 
