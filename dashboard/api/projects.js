@@ -1,0 +1,1 @@
+const report=require('./report');module.exports=(req,res)=>report(req,{setHeader:(...args)=>res.setHeader(...args),status:n=>({end:()=>res.status(n).end(),json:d=>{const id=req.query?.id;return id&&!Object.hasOwn(d.projects,id)?res.status(404).json({error:'Unknown project'}):res.status(n).json(id?d.projects[id]:d.projects)}})});
