@@ -25,6 +25,9 @@
   "functions": {
     "api/kaggle-mission.js": {
       "maxDuration": 60
+    },
+    "api/kaggle-overview.js": {
+      "maxDuration": 60
     }
   }
 }

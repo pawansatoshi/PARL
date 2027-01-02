@@ -59,6 +59,7 @@ function makeHandler(env=process.env,fetcher=fetch){
  const pushPreflight=async()=>{let m=(await get()).metadata;let settings=metadata(m),version=int(m.currentVersionNumber),state=await kernelStatus(version);if(!['COMPLETE','ERROR','CANCELLED','CANCELED','FAILED'].includes(state.status))throw fail(409,'Latest notebook is not confirmed idle: '+state.status);return {settings,version}};
  return async(req,res)=>{res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');try{
  if(req.method!=='POST')throw fail(405,'POST required');if(!authorized(req,env))throw fail(401,'Owner access key required');const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
+ if(body.action==='auth-check')return res.json({unlocked:true});
  if(body.action==='submissions'){const rows=await submissions();return res.json({submissions:rows.slice(0,20)})}
  if(body.action==='submission-status'){const ref=int(body.ref);if(!ref)throw fail(400,'Submission reference required');const s=(await submissions()).find(x=>x.ref===ref);return res.json(s||{ref,status:'NOT_VISIBLE',publicScore:null})}
  if(body.action==='kernel-status'){let version=body.version==null?int((await get()).metadata?.currentVersionNumber):int(body.version);if(!version)throw fail(400,'Invalid notebook version');return res.json(await kernelStatus(version))}
@@ -85,3 +86,4 @@ function makeHandler(env=process.env,fetcher=fetch){
  }catch(e){return res.status(e.status||502).json({error:e.status?e.message:'Request failed or outcome uncertain; refresh status before retrying'})}}
 }
 module.exports=makeHandler();module.exports.makeHandler=makeHandler;module.exports._test={validateFile,archive,csv,input,metadata,sign,verify,uploadHost};
+

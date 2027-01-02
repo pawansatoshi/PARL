@@ -17,3 +17,8 @@ Open `/#outputs`, enter the existing PARL access key and unlock Mission Control.
 - Acknowledged submissions are tracked by Kaggle's exact returned reference; run status is pinned by returned version. Auto-refresh is bounded to 20 reads per operation, then use the Refresh controls. No automatic write retries. On uncertain outcomes refresh history/status before requesting any new operation.
 - The two-minute signed confirmation is bound to the exact operation and payload. Warm-instance replay protection and Kaggle submission-marker/version checks reduce duplicate attempts; independent concurrent serverless invocations are not a durable distributed lock.
 - All tests use injected mock transports: `node --test test/*.test.cjs`. Never use actual competition submissions or kernel pushes as smoke tests.
+
+
+## Live Overview and three-step owner desk
+The public Overview exposes only the requested official best-score trajectory and aggregate rank/top-four data, not raw submission records or credentials. Rank is based on Kaggle's authenticated competition rank when present, falling back to exact account/team matching on bounded public leaderboard pages; incomplete scans are never reported as unranked. The last successful public summary is retained in the browser and warm server cache, with separate original sync timestamps. Owner submission history and writes remain protected. Date-only research snapshots are labeled date-only; actual instants are rendered in Asia/Kolkata with seconds.
+`node --test test/*.test.cjs` runs backend mocks; with Playwright and Chromium installed, `PARL_BROWSER_TEST=1 node --test test/responsive.test.cjs` checks 360/390/430/1280/1440/1920px at the browser level with no network writes.

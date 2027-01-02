@@ -17,3 +17,43 @@
 .output-row { margin-bottom: 0.6rem; }
 .mission-file-submit { margin: 0 0 0.5rem 1.5rem; font-size: 0.9rem; }
 #mission-message, #mission-sub-status, #mission-run-status { overflow-wrap: anywhere; }
+
+
+/* Responsive mission desk: single column first, wider grids at desktop widths. */
+:root{color-scheme:dark}
+body{font-size:16px;line-height:1.5;--g:#b8c6cb;--b:#35444c}
+header{position:sticky;top:0;z-index:30;background:#0b1318f5;backdrop-filter:blur(12px)}
+header>div,main,footer,#output-desk{width:min(1500px,calc(100% - 48px))}
+header>div{min-height:72px}nav{gap:clamp(10px,2vw,28px)}nav a{font-size:14px}
+button,.btn,input,summary{min-height:44px}button,.btn{font-weight:600}input,textarea{font-size:16px}
+button,article,section,.grid>*,.cockpit>*,.row>*{min-width:0}button,.btn,p,small,.tag,.line{overflow-wrap:anywhere}
+article{background:#121b21;padding:24px}.score{background:linear-gradient(135deg,#17382e,#111b21);min-height:270px}
+.score>div{max-width:100%}.score strong{font-size:clamp(48px,6vw,82px)}.score small{letter-spacing:.4px}
+main>h2,#output-desk h2{margin:22px 0 12px}.note{color:#b0c2cc;font-size:13px}
+#output-desk{max-width:1200px;margin:28px auto;scroll-margin-top:100px}
+#output-desk [hidden]{display:none!important}
+#auth-bar h2,.step h2{margin:0;font-size:21px}.auth-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end;gap:16px}
+#output-desk label{font-size:14px;font-weight:600;color:#dde9ed}
+#output-desk input:not([type=checkbox]),#output-desk textarea{width:100%;max-width:100%;background:#0e171c;border:1px solid #45575e;padding:12px;border-radius:10px;color:#f4f7f8}
+#output-desk input[type=file]{padding:8px;font-size:14px}input[type=file]::file-selector-button{min-height:36px;background:#22363d;border:1px solid #51666d;color:#f5f7f8;border-radius:7px;margin-right:10px;padding:6px 10px;font-weight:600}
+#output-desk textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical}
+.step{margin-top:16px;scroll-margin-top:110px}.step-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:16px}.step-head p{margin:4px 0 0}
+.step-number{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid #4e9680;background:#17372e;color:#a8f2cc;border-radius:10px;font-weight:750}
+.step-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.status-card{background:#0b171b;border:1px solid #354951;border-radius:12px;padding:16px;margin-top:12px}.status-card h3{margin:0}.status-card p{margin:10px 0}
+#mission-push,#mission-submit{margin-top:12px}.links{gap:10px;margin:12px 0}.links button{white-space:normal}
+#file-list{margin-top:12px}#file-list label{min-height:68px;margin:0;cursor:pointer}#file-list label>span{flex:1}
+#file-list label small{font-size:13px}.output-row{margin:0}
+details{border:1px solid #35444c;border-radius:10px;padding:0 12px;margin:12px 0}summary{display:list-item;padding:12px 0;cursor:pointer;font-weight:600}details[open]{padding-bottom:12px}
+#mission-confirm{position:sticky;bottom:12px;z-index:20;border:1px solid #eac66b;margin:16px 0;background:#28251b;box-shadow:0 10px 40px #0008}
+#mission-confirm h2{margin-top:0}.mission-history-row{font-size:14px;line-height:1.6}.mission-history-row:last-child{border-bottom:0}
+#official{font-size:clamp(16px,2vw,20px);font-weight:650;color:var(--m)}#mission-message{margin-top:12px}
+@media(max-width:900px){header>div,main,footer,#output-desk{width:calc(100% - 32px)}.auth-grid{grid-template-columns:1fr 1fr}.auth-grid button{grid-column:1/-1}.step-grid{grid-template-columns:1fr}.track{grid-template-columns:repeat(4,1fr);row-gap:15px}}
+@media(max-width:760px){
+ header>div{padding:8px 0 0;min-height:0;gap:5px}header>div,main,footer,#output-desk{width:calc(100% - 24px)}.brand{font-size:19px}.brand svg{width:27px}nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:center;justify-items:center}nav a{font-size:11px;min-height:44px;display:grid;place-items:center;text-align:center;padding:5px 2px;line-height:1.2}#owner{font-size:13px;padding:8px 12px}
+ #output-desk{margin:16px auto}.auth-grid,.step-grid,.cockpit,.grid,.grid.two,.compact{grid-template-columns:1fr}.compact article:last-child{grid-column:auto}.auth-grid{gap:8px}.auth-grid button{grid-column:auto}
+ article{padding:16px}.score{min-height:0;padding:20px}.score strong{font-size:51px}.score .progress{font-size:13px}.tag{font-size:12px}
+ .links{display:grid;grid-template-columns:1fr}.links button,.links .btn{width:100%;text-align:center}.step-head{gap:10px}.step-number{width:32px;height:32px}.step h2,#auth-bar h2{font-size:19px}.step-head p{font-size:14px}
+ #mission-push,#mission-submit,#mission-refresh-run,#repair-drive{width:100%}#mission-confirm{bottom:6px}.status-card .row{align-items:flex-start}.status-card .row button{width:100%}
+ .row{gap:8px}footer{font-size:12px}.plot{height:auto;min-height:90px}.track{padding:14px 6px}
+}
